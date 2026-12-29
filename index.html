@@ -1263,6 +1263,86 @@
       }
     }
 
+    /* Badge Pelanggaran */
+    .badge-danger {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    /* Overlay Peringatan Anti-Curang */
+    .anticheat-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(17, 24, 39, 0.92);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .anticheat-card {
+      width: 100%;
+      max-width: 440px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+      border-top: 6px solid var(--danger-600);
+    }
+
+    .anticheat-icon {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: var(--danger-50);
+      color: var(--danger-600);
+      font-size: 1.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #fecaca;
+    }
+
+    .anticheat-card h3 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #991b1b;
+      margin-bottom: 8px;
+    }
+
+    .anticheat-reason {
+      background: var(--danger-50);
+      border: 1px solid #fecaca;
+      color: #7f1d1d;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin: 12px 0;
+    }
+
+    .anticheat-count {
+      display: inline-block;
+      background: var(--gray-900);
+      color: #fff;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .anticheat-card p {
+      font-size: 0.88rem;
+      color: var(--gray-600);
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
     /* ================= RESPONSIVE ================= */
     @media (max-width: 900px) {
       .exam-container {
@@ -1527,6 +1607,12 @@
                 <span><strong>Aktifkan Ujian</strong> — Jika dinonaktifkan, siswa tidak dapat login untuk mengerjakan ujian.</span>
               </label>
             </div>
+            <div class="form-group">
+              <label class="toggle-row" for="set-anticheat">
+                <input type="checkbox" id="set-anticheat" checked />
+                <span><strong>Aktifkan Anti-Curang</strong> — Deteksi keluar fullscreen, pindah tab/minimize, dan split screen selama ujian. Matikan saat simulasi/uji coba.</span>
+              </label>
+            </div>
             <button type="submit" id="btn-save-pengaturan" class="btn btn-primary">Simpan Pengaturan</button>
           </form>
         </div>
@@ -1746,12 +1832,13 @@
                   <th>Nama</th>
                   <th>Kelas</th>
                   <th>Nilai</th>
+                  <th>Pelanggaran</th>
                   <th>Waktu Selesai</th>
                   <th style="width:90px;">Aksi</th>
                 </tr>
               </thead>
               <tbody id="tbody-hasil">
-                <tr><td colspan="6" class="empty-state">Memuat hasil ujian...</td></tr>
+                <tr><td colspan="7" class="empty-state">Memuat hasil ujian...</td></tr>
               </tbody>
             </table>
           </div>
@@ -1883,6 +1970,18 @@
     </div>
   </div>
 
+  <!-- Overlay Peringatan Anti-Curang -->
+  <div id="anticheat-overlay" class="anticheat-overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="anticheat-title">
+    <div class="anticheat-card">
+      <div class="anticheat-icon">⚠️</div>
+      <h3 id="anticheat-title">Peringatan Keamanan Ujian</h3>
+      <div id="anticheat-count" class="anticheat-count">Pelanggaran 1 / 5</div>
+      <div id="anticheat-reason" class="anticheat-reason">Aktivitas mencurigakan terdeteksi.</div>
+      <p id="anticheat-note">Tetap berada di halaman ujian dalam mode layar penuh. Jika mencapai batas maksimal pelanggaran, ujian akan dikumpulkan otomatis.</p>
+      <button type="button" id="btn-anticheat-resume" class="btn btn-primary btn-block" onclick="resumeFromAntiCheatOverlay()">Saya Mengerti &amp; Kembali ke Ujian</button>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
     // KONFIGURASI UTAMA — GANTI DENGAN KREDENSIAL SUPABASE ANDA
@@ -1891,6 +1990,7 @@
     const SUPABASE_ANON_KEY = 'sb_publishable_T0UxZl7r8Q8OkcsXDO-Gkg_5dcJqOmf';
     const ADMIN_PASSWORD = 'admin123';
     const KODE_RESET = '090090';
+    const MAX_PELANGGARAN = 5;
     // =========================================================================
 
     const isConfigured =
@@ -2012,6 +2112,11 @@
       btn.disabled = true;
       btn.textContent = 'Memeriksa...';
 
+      const wantFullscreen = isAntiCheatEnabled();
+      if (wantFullscreen) {
+        tryEnterFullscreen();
+      }
+
       try {
         const sb = ensureSupabase();
 
@@ -2072,6 +2177,7 @@
 
         startExamView();
       } catch (err) {
+        exitFullscreenSafe();
         setLoginError(err.message || 'Gagal login. Periksa koneksi internet dan Supabase.');
       } finally {
         btn.disabled = false;
@@ -2089,6 +2195,7 @@
         return;
       }
 
+      stopAntiCheat();
       document.getElementById('admin-password').value = '';
       showView('view-admin');
       loadAllAdminData();
@@ -2096,6 +2203,7 @@
 
     function logoutToLogin() {
       stopTimer();
+      stopAntiCheat();
       state.currentUser = null;
       state.questions = [];
       state.answers = {};
@@ -2116,6 +2224,9 @@
       showView('view-exam');
       renderQuestion();
       renderNavGrid();
+
+      // Mulai deteksi anti-curang (jika diaktifkan di Pengaturan)
+      startAntiCheat();
 
       // Mulai timer
       stopTimer();
@@ -2252,10 +2363,16 @@
       }
     }
 
-    async function submitExam(isAuto) {
+    async function submitExam(isAuto, autoReason = 'waktu') {
       if (state.isSubmitting) return;
       state.isSubmitting = true;
       stopTimer();
+      const pelanggaranCount = antiCheatState.violations;
+      const pelanggaranNotes = [...antiCheatState.notes];
+      if (isAuto && autoReason === 'pelanggaran') {
+        pelanggaranNotes.push(`${formatTimeNow()} - Auto-submit: mencapai batas maksimal (${MAX_PELANGGARAN})`);
+      }
+      stopAntiCheat();
 
       const btnSubmit = document.getElementById('btn-submit-exam');
       const btnInline = document.getElementById('btn-finish-inline');
@@ -2283,6 +2400,19 @@
 
       const nilai = total > 0 ? Number(((benar / total) * 100).toFixed(2)) : 0;
 
+      // Sertakan ringkasan pelanggaran di JSON jawaban_siswa agar tidak perlu ubah skema SQL
+      const jawabanPayload = {
+        ...state.answers,
+        _pelanggaran: pelanggaranCount,
+        _catatan_pelanggaran: pelanggaranNotes
+      };
+
+      const subtitleText = (isAuto && autoReason === 'pelanggaran')
+        ? `Ujian dikumpulkan otomatis karena mencapai batas maksimal pelanggaran (${pelanggaranCount}/${MAX_PELANGGARAN}).`
+        : isAuto
+          ? 'Waktu ujian telah habis dan jawaban Anda otomatis disimpan.'
+          : 'Jawaban Anda berhasil disimpan ke server.';
+
       try {
         const sb = ensureSupabase();
         const { error } = await sb.from('hasil_ujian').insert([{
@@ -2290,7 +2420,7 @@
           nama: state.currentUser.nama,
           kelas: state.currentUser.kelas,
           nilai: nilai,
-          jawaban_siswa: state.answers,
+          jawaban_siswa: jawabanPayload,
           waktu_selesai: new Date().toISOString()
         }]);
 
@@ -2302,9 +2432,7 @@
         document.getElementById('result-empty').textContent = kosong;
         document.getElementById('result-student-info').textContent =
           `${state.currentUser.nama} (${state.currentUser.nis}) — ${state.currentUser.kelas}`;
-        document.getElementById('result-subtitle').textContent = isAuto
-          ? 'Waktu ujian telah habis dan jawaban Anda otomatis disimpan.'
-          : 'Jawaban Anda berhasil disimpan ke server.';
+        document.getElementById('result-subtitle').textContent = subtitleText;
 
         showView('view-result');
         showToast('Ujian berhasil dikumpulkan!', 'success');
@@ -2387,6 +2515,8 @@
           document.getElementById('set-aktif').checked = true;
           document.getElementById('stat-status').textContent = 'BELUM DIATUR';
         }
+        const antiCheatEl = document.getElementById('set-anticheat');
+        if (antiCheatEl) antiCheatEl.checked = isAntiCheatEnabled();
       } catch (err) {
         showToast(`Gagal memuat pengaturan: ${err.message}`, 'error');
       }
@@ -2398,6 +2528,9 @@
       btn.disabled = true;
 
       const id = document.getElementById('set-id').value;
+      const antiCheatEnabled = Boolean(document.getElementById('set-anticheat')?.checked);
+      setAntiCheatEnabled(antiCheatEnabled);
+
       const payload = {
         judul_ujian: document.getElementById('set-judul').value.trim(),
         durasi_menit: parseInt(document.getElementById('set-durasi').value, 10) || 60,
@@ -2655,22 +2788,32 @@
     function renderHasilTable() {
       const tbody = document.getElementById('tbody-hasil');
       if (!state.adminHasil.length) {
-        tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Belum ada siswa yang mengumpulkan ujian.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="empty-state">Belum ada siswa yang mengumpulkan ujian.</td></tr>';
         return;
       }
 
-      tbody.innerHTML = state.adminHasil.map(h => `
-        <tr>
-          <td><strong>${escapeHtml(h.nis)}</strong></td>
-          <td>${escapeHtml(h.nama)}</td>
-          <td><span class="badge badge-gray">${escapeHtml(h.kelas)}</span></td>
-          <td><span class="badge badge-emerald" style="font-size:0.86rem;">${escapeHtml(h.nilai)}</span></td>
-          <td>${escapeHtml(formatDateTime(h.waktu_selesai))}</td>
-          <td>
-            <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteHasil(${h.id})">Hapus</button>
-          </td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = state.adminHasil.map(h => {
+        const jwbObj = h.jawaban_siswa && typeof h.jawaban_siswa === 'object' ? h.jawaban_siswa : {};
+        const pelanggaran = Number(jwbObj._pelanggaran ?? 0);
+        const catatan = Array.isArray(jwbObj._catatan_pelanggaran) ? jwbObj._catatan_pelanggaran.join('\n') : '';
+        const pelanggaranBadge = pelanggaran > 0
+          ? `<span class="badge badge-danger" title="${escapeHtml(catatan)}">⚠️ ${pelanggaran}</span>`
+          : `<span class="badge badge-gray">0</span>`;
+
+        return `
+          <tr>
+            <td><strong>${escapeHtml(h.nis)}</strong></td>
+            <td>${escapeHtml(h.nama)}</td>
+            <td><span class="badge badge-gray">${escapeHtml(h.kelas)}</span></td>
+            <td><span class="badge badge-emerald" style="font-size:0.86rem;">${escapeHtml(h.nilai)}</span></td>
+            <td>${pelanggaranBadge}</td>
+            <td>${escapeHtml(formatDateTime(h.waktu_selesai))}</td>
+            <td>
+              <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteHasil(${h.id})">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
     }
 
     async function deleteHasil(id) {
@@ -3806,15 +3949,24 @@
           return;
         }
 
-        const rows = list.map((h, idx) => ({
-          No: idx + 1,
-          NIS: h.nis || '',
-          Nama: h.nama || '',
-          Kelas: h.kelas || '',
-          Nilai: Number(h.nilai ?? 0),
-          'Waktu Selesai': formatDateTime(h.waktu_selesai),
-          'Detail Jawaban': JSON.stringify(h.jawaban_siswa || {})
-        }));
+        const rows = list.map((h, idx) => {
+          const jwbObj = h.jawaban_siswa && typeof h.jawaban_siswa === 'object' ? h.jawaban_siswa : {};
+          const pelanggaran = Number(jwbObj._pelanggaran ?? 0);
+          const catatan = Array.isArray(jwbObj._catatan_pelanggaran)
+            ? jwbObj._catatan_pelanggaran.join('; ')
+            : '';
+          return {
+            No: idx + 1,
+            NIS: h.nis || '',
+            Nama: h.nama || '',
+            Kelas: h.kelas || '',
+            Nilai: Number(h.nilai ?? 0),
+            Pelanggaran: pelanggaran,
+            'Catatan Pelanggaran': catatan,
+            'Waktu Selesai': formatDateTime(h.waktu_selesai),
+            'Detail Jawaban': JSON.stringify(jwbObj)
+          };
+        });
 
         const ws = xlsx.utils.json_to_sheet(rows);
         ws['!cols'] = [
@@ -3823,6 +3975,8 @@
           { wch: 28 },
           { wch: 14 },
           { wch: 10 },
+          { wch: 13 },
+          { wch: 36 },
           { wch: 22 },
           { wch: 45 }
         ];
@@ -4105,6 +4259,266 @@
       } finally {
         btn.disabled = false;
         btn.textContent = 'Ya, Hapus Permanen';
+      }
+    }
+
+    // ===================== ANTI-CURANG DASAR =====================
+    const ANTICHEAT_STORAGE_KEY = '090cbt_anticheat_enabled';
+    const ANTICHEAT_COOLDOWN_MS = 1500;
+
+    const antiCheatState = {
+      active: false,
+      violations: 0,
+      notes: [],
+      lastViolationAt: 0,
+      enteredFullscreen: false,
+      suppressResizeUntil: 0,
+      initWidth: 0,
+      initHeight: 0,
+      initRatio: 0,
+      overlayNeedsFullscreen: false
+    };
+
+    function isAntiCheatEnabled() {
+      try {
+        const stored = localStorage.getItem(ANTICHEAT_STORAGE_KEY);
+        return stored === null ? true : stored === 'true';
+      } catch {
+        return true;
+      }
+    }
+
+    function setAntiCheatEnabled(enabled) {
+      try {
+        localStorage.setItem(ANTICHEAT_STORAGE_KEY, enabled ? 'true' : 'false');
+      } catch {
+        // Abaikan jika storage diblokir browser
+      }
+    }
+
+    function formatTimeNow() {
+      return new Date().toLocaleTimeString('id-ID', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+    }
+
+    function getFullscreenElement() {
+      return document.fullscreenElement || document.webkitFullscreenElement || null;
+    }
+
+    function tryEnterFullscreen() {
+      const el = document.documentElement;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (typeof req !== 'function') {
+        // Browser tidak mendukung (misal iPhone / iOS Safari): lanjut normal tanpa error
+        return;
+      }
+      try {
+        antiCheatState.suppressResizeUntil = Date.now() + 1000;
+        const result = req.call(el);
+        if (result && typeof result.then === 'function') {
+          result
+            .then(() => {
+              antiCheatState.enteredFullscreen = true;
+              setTimeout(captureInitialViewport, 350);
+            })
+            .catch(() => {
+              // Ditolak oleh browser / perangkat: tetap lanjut tanpa memblokir siswa
+            });
+        } else {
+          setTimeout(() => {
+            if (getFullscreenElement()) {
+              antiCheatState.enteredFullscreen = true;
+              captureInitialViewport();
+            }
+          }, 350);
+        }
+      } catch {
+        // Diam-diam lanjut tanpa error
+      }
+    }
+
+    function exitFullscreenSafe() {
+      const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+      if (typeof exitFn !== 'function') return;
+      if (!getFullscreenElement()) return;
+      try {
+        const res = exitFn.call(document);
+        if (res && typeof res.catch === 'function') res.catch(() => {});
+      } catch {
+        // Abaikan
+      }
+    }
+
+    function getCurrentViewport() {
+      const vv = window.visualViewport;
+      return {
+        width: vv ? vv.width : window.innerWidth,
+        height: vv ? vv.height : window.innerHeight
+      };
+    }
+
+    function captureInitialViewport() {
+      const vp = getCurrentViewport();
+      antiCheatState.initWidth = vp.width || window.innerWidth;
+      antiCheatState.initHeight = vp.height || window.innerHeight;
+      antiCheatState.initRatio = antiCheatState.initHeight > 0
+        ? antiCheatState.initWidth / antiCheatState.initHeight
+        : 0;
+    }
+
+    function isInputFocused() {
+      const active = document.activeElement;
+      if (!active) return false;
+      const tag = active.tagName;
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || active.isContentEditable;
+    }
+
+    function recordViolation(reason, options = {}) {
+      if (!antiCheatState.active || state.isSubmitting) return;
+
+      const now = Date.now();
+      if (now - antiCheatState.lastViolationAt < ANTICHEAT_COOLDOWN_MS) {
+        return;
+      }
+      antiCheatState.lastViolationAt = now;
+      antiCheatState.violations += 1;
+      antiCheatState.notes.push(`${formatTimeNow()} - ${reason}`);
+
+      if (antiCheatState.violations >= MAX_PELANGGARAN) {
+        hideAntiCheatOverlay();
+        showToast(`Batas pelanggaran tercapai (${MAX_PELANGGARAN}/${MAX_PELANGGARAN}). Ujian dikumpulkan otomatis!`, 'error');
+        submitExam(true, 'pelanggaran');
+        return;
+      }
+
+      showAntiCheatOverlay(reason, Boolean(options.needsFullscreen));
+    }
+
+    function showAntiCheatOverlay(reason, needsFullscreen = false) {
+      antiCheatState.overlayNeedsFullscreen = needsFullscreen;
+      document.getElementById('anticheat-count').textContent =
+        `Pelanggaran ${antiCheatState.violations} / ${MAX_PELANGGARAN}`;
+      document.getElementById('anticheat-reason').textContent = reason;
+
+      const btn = document.getElementById('btn-anticheat-resume');
+      if (needsFullscreen) {
+        btn.textContent = 'Kembali ke Fullscreen & Lanjutkan Ujian';
+      } else {
+        btn.textContent = 'Saya Mengerti & Kembali ke Ujian';
+      }
+
+      document.getElementById('anticheat-overlay').classList.remove('hidden');
+    }
+
+    function hideAntiCheatOverlay() {
+      document.getElementById('anticheat-overlay').classList.add('hidden');
+      antiCheatState.overlayNeedsFullscreen = false;
+    }
+
+    function resumeFromAntiCheatOverlay() {
+      const needFs = antiCheatState.overlayNeedsFullscreen;
+      hideAntiCheatOverlay();
+      if (needFs && antiCheatState.active) {
+        tryEnterFullscreen();
+      }
+    }
+
+    function handleAntiCheatVisibility() {
+      if (!antiCheatState.active || state.isSubmitting) return;
+      if (document.hidden) {
+        recordViolation('Pindah tab / aplikasi diminimize');
+      }
+    }
+
+    function handleAntiCheatBlur() {
+      if (!antiCheatState.active || state.isSubmitting) return;
+      // Jangan hitung jika overlay peringatan sedang terbuka
+      const overlay = document.getElementById('anticheat-overlay');
+      if (overlay && !overlay.classList.contains('hidden')) return;
+      recordViolation('Keluar dari jendela ujian (pindah tab / aplikasi mengambang)');
+    }
+
+    function handleAntiCheatFullscreenChange() {
+      if (!antiCheatState.active || state.isSubmitting) return;
+      if (getFullscreenElement()) {
+        antiCheatState.enteredFullscreen = true;
+        antiCheatState.suppressResizeUntil = Date.now() + 800;
+        setTimeout(captureInitialViewport, 300);
+        return;
+      }
+      if (antiCheatState.enteredFullscreen) {
+        recordViolation('Keluar dari mode layar penuh (Fullscreen)', { needsFullscreen: true });
+      }
+    }
+
+    function handleAntiCheatResize() {
+      if (!antiCheatState.active || state.isSubmitting) return;
+      if (Date.now() < antiCheatState.suppressResizeUntil) return;
+      if (!antiCheatState.initWidth || !antiCheatState.initHeight) return;
+
+      const vp = getCurrentViewport();
+      const widthRatio = vp.width / antiCheatState.initWidth;
+      const heightRatio = vp.height / antiCheatState.initHeight;
+      const curRatio = vp.height > 0 ? vp.width / vp.height : 0;
+
+      // Abaikan penyusutan tinggi saja saat keyboard virtual HP sedang muncul
+      const keyboardLikelyOpen = isInputFocused() && widthRatio >= 0.85 && heightRatio < 0.9;
+      if (keyboardLikelyOpen) return;
+
+      const widthShrankDrastically = widthRatio < 0.75;
+      const ratioChangedUnusually = antiCheatState.initRatio > 0
+        && Math.abs(curRatio - antiCheatState.initRatio) / antiCheatState.initRatio > 0.45
+        && widthRatio < 0.9;
+
+      if (widthShrankDrastically || ratioChangedUnusually) {
+        recordViolation('Terindikasi Split Screen / jendela mengambang');
+      }
+    }
+
+    function startAntiCheat() {
+      stopAntiCheat(false);
+      antiCheatState.violations = 0;
+      antiCheatState.notes = [];
+      antiCheatState.lastViolationAt = 0;
+      antiCheatState.enteredFullscreen = Boolean(getFullscreenElement());
+
+      if (!isAntiCheatEnabled()) {
+        return;
+      }
+
+      antiCheatState.active = true;
+      antiCheatState.suppressResizeUntil = Date.now() + 1000;
+      captureInitialViewport();
+
+      document.addEventListener('visibilitychange', handleAntiCheatVisibility);
+      window.addEventListener('blur', handleAntiCheatBlur);
+      document.addEventListener('fullscreenchange', handleAntiCheatFullscreenChange);
+      document.addEventListener('webkitfullscreenchange', handleAntiCheatFullscreenChange);
+      window.addEventListener('resize', handleAntiCheatResize);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', handleAntiCheatResize);
+      }
+    }
+
+    function stopAntiCheat(shouldExitFullscreen = true) {
+      antiCheatState.active = false;
+      antiCheatState.enteredFullscreen = false;
+      hideAntiCheatOverlay();
+
+      document.removeEventListener('visibilitychange', handleAntiCheatVisibility);
+      window.removeEventListener('blur', handleAntiCheatBlur);
+      document.removeEventListener('fullscreenchange', handleAntiCheatFullscreenChange);
+      document.removeEventListener('webkitfullscreenchange', handleAntiCheatFullscreenChange);
+      window.removeEventListener('resize', handleAntiCheatResize);
+      if (window.visualViewport) {
+        window.visualViewport.removeEventListener('resize', handleAntiCheatResize);
+      }
+
+      if (shouldExitFullscreen) {
+        exitFullscreenSafe();
       }
     }
   </script>
