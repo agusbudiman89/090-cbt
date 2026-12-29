@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>090-CBT — Aplikasi Ujian Online</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --emerald-50: #ecfdf5;
@@ -915,6 +916,118 @@
       color: var(--gray-900);
     }
 
+    /* Import Excel Panel */
+    .import-panel {
+      background: var(--emerald-50);
+      border: 1px solid var(--emerald-200);
+      border-radius: var(--radius-sm);
+      padding: 18px 20px;
+      margin-bottom: 20px;
+    }
+
+    .import-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .import-panel-header h3 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--emerald-800);
+      margin: 0;
+    }
+
+    .import-panel-header p {
+      font-size: 0.82rem;
+      color: var(--gray-600);
+      margin-top: 2px;
+    }
+
+    .import-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .file-btn {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .file-btn input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .import-option {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: var(--gray-700);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .import-option input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--danger-600);
+      cursor: pointer;
+    }
+
+    .import-preview {
+      margin-top: 14px;
+      padding: 14px;
+      background: #fff;
+      border: 1px solid var(--emerald-200);
+      border-radius: var(--radius-sm);
+    }
+
+    .import-preview-meta {
+      font-size: 0.88rem;
+      color: var(--gray-800);
+      margin-bottom: 10px;
+    }
+
+    .import-preview-warn {
+      font-size: 0.82rem;
+      color: var(--warning-600);
+      background: var(--warning-50);
+      border: 1px solid #fde68a;
+      padding: 6px 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    .import-preview-table {
+      max-height: 180px;
+      overflow: auto;
+      border: 1px solid var(--gray-200);
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+
+    .import-preview-table table {
+      min-width: 480px;
+    }
+
+    .import-preview-table th,
+    .import-preview-table td {
+      padding: 7px 10px;
+      font-size: 0.8rem;
+    }
+
     /* ================= RESPONSIVE ================= */
     @media (max-width: 900px) {
       .exam-container {
@@ -1194,6 +1307,27 @@
             <button type="button" class="btn btn-secondary btn-sm" onclick="resetSoalForm()">+ Soal Baru</button>
           </div>
 
+          <div class="import-panel">
+            <div class="import-panel-header">
+              <div>
+                <h3>Import Massal Soal (.xlsx)</h3>
+                <p>Unduh template Excel, isi soal sesuai kolom, lalu unggah untuk menambahkan sekaligus.</p>
+              </div>
+              <div class="import-actions">
+                <button type="button" class="btn btn-outline-primary btn-sm" onclick="downloadTemplateSoal()">⬇ Download Template Soal (.xlsx)</button>
+                <label class="btn btn-primary btn-sm file-btn">
+                  ⬆ Import Excel Soal (.xlsx)
+                  <input type="file" id="import-soal-file" accept=".xlsx,.xls" onchange="handleImportSoalFile(event)" />
+                </label>
+              </div>
+            </div>
+            <label class="import-option" for="import-soal-replace">
+              <input type="checkbox" id="import-soal-replace" />
+              <span>Hapus data lama sebelum import</span>
+            </label>
+            <div id="import-soal-preview" class="import-preview hidden"></div>
+          </div>
+
           <form id="form-soal" class="form-panel" onsubmit="saveSoal(event)">
             <h3 id="soal-form-title">Tambah Soal Baru</h3>
             <input type="hidden" id="soal-id" />
@@ -1273,6 +1407,27 @@
               <h2>Kelola Siswa</h2>
               <p>Tambahkan atau hapus akun siswa peserta ujian.</p>
             </div>
+          </div>
+
+          <div class="import-panel">
+            <div class="import-panel-header">
+              <div>
+                <h3>Import Massal Siswa (.xlsx)</h3>
+                <p>Unduh template Excel, isi daftar siswa sesuai kolom, lalu unggah untuk menambahkan sekaligus.</p>
+              </div>
+              <div class="import-actions">
+                <button type="button" class="btn btn-outline-primary btn-sm" onclick="downloadTemplateSiswa()">⬇ Download Template Siswa (.xlsx)</button>
+                <label class="btn btn-primary btn-sm file-btn">
+                  ⬆ Import Excel Siswa (.xlsx)
+                  <input type="file" id="import-siswa-file" accept=".xlsx,.xls" onchange="handleImportSiswaFile(event)" />
+                </label>
+              </div>
+            </div>
+            <label class="import-option" for="import-siswa-replace">
+              <input type="checkbox" id="import-siswa-replace" />
+              <span>Hapus data lama sebelum import</span>
+            </label>
+            <div id="import-siswa-preview" class="import-preview hidden"></div>
           </div>
 
           <form id="form-siswa" class="form-panel" onsubmit="saveSiswa(event)">
@@ -2185,6 +2340,376 @@
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
       showToast('File CSV berhasil diunduh.', 'success');
+    }
+
+    // ===================== IMPORT & TEMPLATE EXCEL (SheetJS) =====================
+    let pendingImportSiswa = [];
+    let pendingImportSoal = [];
+
+    function ensureXLSX() {
+      if (typeof XLSX === 'undefined') {
+        throw new Error('Library SheetJS (xlsx) gagal dimuat. Periksa koneksi internet Anda.');
+      }
+      return XLSX;
+    }
+
+    function normalizeRowKeys(row) {
+      const normalized = {};
+      Object.keys(row || {}).forEach(key => {
+        normalized[String(key).trim().toLowerCase().replace(/\s+/g, '_')] = row[key];
+      });
+      return normalized;
+    }
+
+    function isRowEmpty(normalized) {
+      return Object.values(normalized).every(val => String(val ?? '').trim() === '');
+    }
+
+    // --- Template & Import Siswa ---
+    function downloadTemplateSiswa() {
+      try {
+        const xlsx = ensureXLSX();
+        const templateData = [
+          {
+            nis: '12346',
+            nama: 'Siti Aminah',
+            kelas: 'X-IPA-1',
+            password: '12346'
+          }
+        ];
+        const ws = xlsx.utils.json_to_sheet(templateData, {
+          header: ['nis', 'nama', 'kelas', 'password']
+        });
+        ws['!cols'] = [{ wch: 15 }, { wch: 28 }, { wch: 14 }, { wch: 16 }];
+        const wb = xlsx.utils.book_new();
+        xlsx.utils.book_append_sheet(wb, ws, 'Siswa');
+        xlsx.writeFile(wb, 'template-siswa-090-cbt.xlsx');
+        showToast('Template Excel siswa berhasil diunduh.', 'success');
+      } catch (err) {
+        showToast(`Gagal membuat template siswa: ${err.message}`, 'error');
+      }
+    }
+
+    async function handleImportSiswaFile(event) {
+      const input = event.target;
+      const file = input.files && input.files[0];
+      if (!file) return;
+
+      const previewEl = document.getElementById('import-siswa-preview');
+      pendingImportSiswa = [];
+
+      try {
+        const xlsx = ensureXLSX();
+        const buffer = await file.arrayBuffer();
+        const wb = xlsx.read(buffer, { type: 'array' });
+        const sheetName = wb.SheetNames[0];
+        if (!sheetName) throw new Error('File Excel tidak memiliki sheet.');
+
+        const rawRows = xlsx.utils.sheet_to_json(wb.Sheets[sheetName], { defval: '' });
+        const validRows = [];
+        let skippedCount = 0;
+
+        rawRows.forEach(raw => {
+          const r = normalizeRowKeys(raw);
+          if (isRowEmpty(r)) return;
+
+          const nis = String(r.nis ?? '').trim();
+          const nama = String(r.nama ?? '').trim();
+          const kelas = String(r.kelas ?? '').trim();
+          const password = String(r.password ?? '').trim();
+
+          if (!nis || !nama || !kelas || !password) {
+            skippedCount += 1;
+            return;
+          }
+
+          validRows.push({ nis, nama, kelas, password });
+        });
+
+        if (!validRows.length) {
+          throw new Error('Tidak ada baris data siswa yang valid ditemukan. Pastikan kolom: nis, nama, kelas, password.');
+        }
+
+        pendingImportSiswa = validRows;
+        const sampleRows = validRows.slice(0, 5).map(s => `
+          <tr>
+            <td>${escapeHtml(s.nis)}</td>
+            <td>${escapeHtml(s.nama)}</td>
+            <td>${escapeHtml(s.kelas)}</td>
+            <td>${escapeHtml(s.password)}</td>
+          </tr>
+        `).join('');
+
+        const warnHtml = skippedCount > 0
+          ? `<div class="import-preview-warn">⚠️ ${skippedCount} baris dilewati karena ada kolom wajib yang kosong.</div>`
+          : '';
+        const moreText = validRows.length > 5
+          ? `<div style="font-size:0.78rem;color:var(--gray-500);margin-bottom:10px;">Menampilkan 5 dari ${validRows.length} data siswa.</div>`
+          : '';
+
+        previewEl.innerHTML = `
+          <div class="import-preview-meta">
+            📄 File: <strong>${escapeHtml(file.name)}</strong> — Ditemukan <strong>${validRows.length}</strong> data siswa siap diimport.
+          </div>
+          ${warnHtml}
+          <div class="import-preview-table">
+            <table>
+              <thead>
+                <tr><th>NIS</th><th>Nama</th><th>Kelas</th><th>Password</th></tr>
+              </thead>
+              <tbody>${sampleRows}</tbody>
+            </table>
+          </div>
+          ${moreText}
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="btn-confirm-import-siswa" class="btn btn-primary btn-sm" onclick="confirmImportSiswa()">Konfirmasi &amp; Import ${validRows.length} Siswa</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="cancelImportSiswa()">Batal</button>
+          </div>
+        `;
+        previewEl.classList.remove('hidden');
+      } catch (err) {
+        previewEl.classList.add('hidden');
+        previewEl.innerHTML = '';
+        showToast(`Gagal membaca file siswa: ${err.message}`, 'error');
+      } finally {
+        input.value = '';
+      }
+    }
+
+    function cancelImportSiswa() {
+      pendingImportSiswa = [];
+      const previewEl = document.getElementById('import-siswa-preview');
+      previewEl.classList.add('hidden');
+      previewEl.innerHTML = '';
+    }
+
+    async function confirmImportSiswa() {
+      if (!pendingImportSiswa.length) return;
+      const replaceOld = document.getElementById('import-siswa-replace').checked;
+      const count = pendingImportSiswa.length;
+      const confirmMsg = replaceOld
+        ? `PERHATIAN: Semua data siswa lama akan DIHAPUS lalu diganti dengan ${count} data siswa baru. Lanjutkan?`
+        : `Import ${count} data siswa ke database Supabase? (Jika NIS sudah ada, data akan diperbarui.)`;
+
+      if (!window.confirm(confirmMsg)) return;
+
+      const btn = document.getElementById('btn-confirm-import-siswa');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Mengimport...';
+      }
+
+      try {
+        const sb = ensureSupabase();
+        if (replaceOld) {
+          const { error: delErr } = await sb.from('siswa').delete().gt('id', 0);
+          if (delErr) throw delErr;
+          const { error: insErr } = await sb.from('siswa').insert(pendingImportSiswa);
+          if (insErr) throw insErr;
+        } else {
+          const { error: upErr } = await sb.from('siswa').upsert(pendingImportSiswa, { onConflict: 'nis' });
+          if (upErr) throw upErr;
+        }
+
+        showToast(`Berhasil mengimport ${count} data siswa.`, 'success');
+        cancelImportSiswa();
+        await loadSiswa();
+      } catch (err) {
+        showToast(`Gagal mengimport siswa: ${err.message}`, 'error');
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = `Konfirmasi & Import ${count} Siswa`;
+        }
+      }
+    }
+
+    // --- Template & Import Soal ---
+    function downloadTemplateSoal() {
+      try {
+        const xlsx = ensureXLSX();
+        const templateData = [
+          {
+            nomor: 1,
+            pertanyaan: 'Contoh: Perangkat keras komputer yang berfungsi sebagai otak pemrosesan adalah...',
+            pilihan_a: 'CPU',
+            pilihan_b: 'RAM',
+            pilihan_c: 'Harddisk',
+            pilihan_d: 'Monitor',
+            pilihan_e: 'Keyboard',
+            kunci_jawaban: 'A'
+          }
+        ];
+        const ws = xlsx.utils.json_to_sheet(templateData, {
+          header: ['nomor', 'pertanyaan', 'pilihan_a', 'pilihan_b', 'pilihan_c', 'pilihan_d', 'pilihan_e', 'kunci_jawaban']
+        });
+        ws['!cols'] = [
+          { wch: 8 },
+          { wch: 48 },
+          { wch: 18 },
+          { wch: 18 },
+          { wch: 18 },
+          { wch: 18 },
+          { wch: 18 },
+          { wch: 14 }
+        ];
+        const wb = xlsx.utils.book_new();
+        xlsx.utils.book_append_sheet(wb, ws, 'Soal');
+        xlsx.writeFile(wb, 'template-soal-090-cbt.xlsx');
+        showToast('Template Excel soal berhasil diunduh.', 'success');
+      } catch (err) {
+        showToast(`Gagal membuat template soal: ${err.message}`, 'error');
+      }
+    }
+
+    async function handleImportSoalFile(event) {
+      const input = event.target;
+      const file = input.files && input.files[0];
+      if (!file) return;
+
+      const previewEl = document.getElementById('import-soal-preview');
+      pendingImportSoal = [];
+
+      try {
+        const xlsx = ensureXLSX();
+        const buffer = await file.arrayBuffer();
+        const wb = xlsx.read(buffer, { type: 'array' });
+        const sheetName = wb.SheetNames[0];
+        if (!sheetName) throw new Error('File Excel tidak memiliki sheet.');
+
+        const rawRows = xlsx.utils.sheet_to_json(wb.Sheets[sheetName], { defval: '' });
+        const validRows = [];
+        const validKeys = ['A', 'B', 'C', 'D', 'E'];
+        let skippedCount = 0;
+
+        rawRows.forEach(raw => {
+          const r = normalizeRowKeys(raw);
+          if (isRowEmpty(r)) return;
+
+          const nomor = parseInt(String(r.nomor ?? '').trim(), 10);
+          const pertanyaan = String(r.pertanyaan ?? '').trim();
+          const pilihan_a = String(r.pilihan_a ?? '').trim();
+          const pilihan_b = String(r.pilihan_b ?? '').trim();
+          const pilihan_c = String(r.pilihan_c ?? '').trim();
+          const pilihan_d = String(r.pilihan_d ?? '').trim();
+          const pilihan_e_raw = String(r.pilihan_e ?? '').trim();
+          const kunci_jawaban = String(r.kunci_jawaban ?? '').trim().toUpperCase();
+
+          if (
+            !Number.isInteger(nomor) || nomor <= 0 ||
+            !pertanyaan || !pilihan_a || !pilihan_b || !pilihan_c || !pilihan_d ||
+            !validKeys.includes(kunci_jawaban)
+          ) {
+            skippedCount += 1;
+            return;
+          }
+
+          validRows.push({
+            nomor,
+            pertanyaan,
+            pilihan_a,
+            pilihan_b,
+            pilihan_c,
+            pilihan_d,
+            pilihan_e: pilihan_e_raw || null,
+            kunci_jawaban
+          });
+        });
+
+        if (!validRows.length) {
+          throw new Error('Tidak ada baris soal yang valid ditemukan. Pastikan kolom: nomor, pertanyaan, pilihan_a–d, kunci_jawaban (A–E).');
+        }
+
+        pendingImportSoal = validRows;
+        const sampleRows = validRows.slice(0, 5).map(q => `
+          <tr>
+            <td><strong>${escapeHtml(q.nomor)}</strong></td>
+            <td>${escapeHtml(q.pertanyaan.length > 70 ? q.pertanyaan.slice(0, 70) + '...' : q.pertanyaan)}</td>
+            <td><span class="badge badge-emerald">${escapeHtml(q.kunci_jawaban)}</span></td>
+          </tr>
+        `).join('');
+
+        const warnHtml = skippedCount > 0
+          ? `<div class="import-preview-warn">⚠️ ${skippedCount} baris dilewati karena nomor tidak valid, pilihan wajib kosong, atau kunci jawaban bukan A/B/C/D/E.</div>`
+          : '';
+        const moreText = validRows.length > 5
+          ? `<div style="font-size:0.78rem;color:var(--gray-500);margin-bottom:10px;">Menampilkan 5 dari ${validRows.length} soal.</div>`
+          : '';
+
+        previewEl.innerHTML = `
+          <div class="import-preview-meta">
+            📄 File: <strong>${escapeHtml(file.name)}</strong> — Ditemukan <strong>${validRows.length}</strong> soal siap diimport.
+          </div>
+          ${warnHtml}
+          <div class="import-preview-table">
+            <table>
+              <thead>
+                <tr><th style="width:55px;">No</th><th>Pertanyaan</th><th style="width:70px;">Kunci</th></tr>
+              </thead>
+              <tbody>${sampleRows}</tbody>
+            </table>
+          </div>
+          ${moreText}
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="btn-confirm-import-soal" class="btn btn-primary btn-sm" onclick="confirmImportSoal()">Konfirmasi &amp; Import ${validRows.length} Soal</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="cancelImportSoal()">Batal</button>
+          </div>
+        `;
+        previewEl.classList.remove('hidden');
+      } catch (err) {
+        previewEl.classList.add('hidden');
+        previewEl.innerHTML = '';
+        showToast(`Gagal membaca file soal: ${err.message}`, 'error');
+      } finally {
+        input.value = '';
+      }
+    }
+
+    function cancelImportSoal() {
+      pendingImportSoal = [];
+      const previewEl = document.getElementById('import-soal-preview');
+      previewEl.classList.add('hidden');
+      previewEl.innerHTML = '';
+    }
+
+    async function confirmImportSoal() {
+      if (!pendingImportSoal.length) return;
+      const replaceOld = document.getElementById('import-soal-replace').checked;
+      const count = pendingImportSoal.length;
+      const confirmMsg = replaceOld
+        ? `PERHATIAN: Semua soal lama akan DIHAPUS lalu diganti dengan ${count} soal baru. Lanjutkan?`
+        : `Import ${count} soal ke database Supabase? (Jika nomor soal sudah ada, data akan diperbarui.)`;
+
+      if (!window.confirm(confirmMsg)) return;
+
+      const btn = document.getElementById('btn-confirm-import-soal');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Mengimport...';
+      }
+
+      try {
+        const sb = ensureSupabase();
+        if (replaceOld) {
+          const { error: delErr } = await sb.from('soal').delete().gt('id', 0);
+          if (delErr) throw delErr;
+          const { error: insErr } = await sb.from('soal').insert(pendingImportSoal);
+          if (insErr) throw insErr;
+        } else {
+          const { error: upErr } = await sb.from('soal').upsert(pendingImportSoal, { onConflict: 'nomor' });
+          if (upErr) throw upErr;
+        }
+
+        showToast(`Berhasil mengimport ${count} soal.`, 'success');
+        cancelImportSoal();
+        await loadSoal();
+        resetSoalForm();
+      } catch (err) {
+        showToast(`Gagal mengimport soal: ${err.message}`, 'error');
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = `Konfirmasi & Import ${count} Soal`;
+        }
+      }
     }
   </script>
 </body>
