@@ -1110,6 +1110,159 @@
       max-height: 280px;
     }
 
+    /* Backup & Reset Data */
+    .backup-section {
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      padding: 20px;
+      margin-bottom: 18px;
+      background: var(--gray-50);
+    }
+
+    .backup-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .backup-section h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin-bottom: 4px;
+    }
+
+    .backup-section .desc {
+      font-size: 0.85rem;
+      color: var(--gray-600);
+      margin-bottom: 14px;
+    }
+
+    .backup-count-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .backup-count-box {
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      text-align: center;
+    }
+
+    .backup-count-box .num {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--emerald-700);
+    }
+
+    .backup-count-box .lbl {
+      font-size: 0.78rem;
+      color: var(--gray-500);
+      font-weight: 600;
+    }
+
+    .danger-zone {
+      background: var(--danger-50);
+      border-color: #fecaca;
+    }
+
+    .danger-zone h3 {
+      color: #991b1b;
+    }
+
+    .reset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .reset-item {
+      background: #fff;
+      border: 1px solid #fecaca;
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .reset-item strong {
+      font-size: 0.9rem;
+      color: var(--gray-900);
+      display: block;
+    }
+
+    .reset-item span {
+      font-size: 0.8rem;
+      color: var(--gray-600);
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* Modal Konfirmasi Reset */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.55);
+      z-index: 1200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      border: 1px solid var(--gray-200);
+    }
+
+    .modal-header {
+      background: var(--danger-50);
+      border-bottom: 1px solid #fecaca;
+      padding: 16px 20px;
+      color: #991b1b;
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .modal-body {
+      padding: 20px;
+    }
+
+    .modal-body p {
+      font-size: 0.9rem;
+      color: var(--gray-700);
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      background: var(--gray-50);
+      border-top: 1px solid var(--gray-200);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .backup-count-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+      .reset-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
     /* ================= RESPONSIVE ================= */
     @media (max-width: 900px) {
       .exam-container {
@@ -1339,6 +1492,7 @@
         <button type="button" class="admin-tab" data-tab="soal" onclick="switchAdminTab('soal')">Kelola Soal</button>
         <button type="button" class="admin-tab" data-tab="siswa" onclick="switchAdminTab('siswa')">Kelola Siswa</button>
         <button type="button" class="admin-tab" data-tab="hasil" onclick="switchAdminTab('hasil')">Hasil Ujian</button>
+        <button type="button" class="admin-tab" data-tab="backup" onclick="switchAdminTab('backup')">Backup &amp; Reset</button>
       </nav>
 
       <!-- Tab: Pengaturan Ujian -->
@@ -1603,8 +1757,131 @@
           </div>
         </div>
       </div>
+
+      <!-- Tab: Backup & Reset Data -->
+      <div id="admin-tab-backup" class="card hidden">
+        <div class="card-body">
+          <div class="section-header">
+            <div>
+              <h2>Backup &amp; Reset Data</h2>
+              <p>Amankan arsip ujian, pulihkan cadangan JSON, atau kosongkan data untuk sesi ujian baru.</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="loadAllAdminData()">Muat Ulang Ringkasan</button>
+          </div>
+
+          <!-- 1. Bagian Backup Data (Export) -->
+          <div class="backup-section">
+            <h3>1. Backup Data (Export)</h3>
+            <p class="desc">Unduh seluruh cadangan database (<code>.json</code>) atau rekap nilai siswa (<code>.xlsx</code>).</p>
+
+            <div class="backup-count-grid">
+              <div class="backup-count-box">
+                <div id="backup-count-siswa" class="num">0</div>
+                <div class="lbl">Jumlah Siswa</div>
+              </div>
+              <div class="backup-count-box">
+                <div id="backup-count-soal" class="num">0</div>
+                <div class="lbl">Jumlah Soal</div>
+              </div>
+              <div class="backup-count-box">
+                <div id="backup-count-hasil" class="num">0</div>
+                <div class="lbl">Hasil Ujian</div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="backup-label">Label / Nama Arsip <span style="font-weight:400;color:var(--gray-500);">(Opsional)</span></label>
+              <input type="text" id="backup-label" class="form-control" placeholder="Contoh: PH1_Matematika_9H_2026 atau ASAS_Ganjil_2026_2027" />
+            </div>
+
+            <div class="import-actions">
+              <button type="button" id="btn-backup-json" class="btn btn-primary" onclick="downloadBackupJSON()">⬇ Download Backup Lengkap (.json)</button>
+              <button type="button" id="btn-backup-xlsx" class="btn btn-outline-primary" onclick="downloadRekapNilaiXLSX()">⬇ Download Rekap Nilai (.xlsx)</button>
+            </div>
+          </div>
+
+          <!-- 2. Bagian Restore Data (.json) -->
+          <div class="backup-section">
+            <h3>2. Restore Data (.json)</h3>
+            <p class="desc">Pilih file cadangan <code>.json</code> hasil backup sebelumnya untuk memulihkan data ke Supabase.</p>
+
+            <div class="import-actions">
+              <label class="btn btn-dark file-btn">
+                ⬆ Import / Restore Backup (.json)
+                <input type="file" id="restore-json-file" accept=".json" onchange="handleRestoreFile(event)" />
+              </label>
+            </div>
+
+            <label class="import-option" for="restore-replace-checkbox">
+              <input type="checkbox" id="restore-replace-checkbox" />
+              <span>Kosongkan tabel terkait sebelum restore (disarankan agar tidak duplikat)</span>
+            </label>
+
+            <div id="restore-preview" class="import-preview hidden"></div>
+          </div>
+
+          <!-- 3. Bagian Reset / Kosongkan Data -->
+          <div class="backup-section danger-zone">
+            <h3>3. Reset / Kosongkan Data</h3>
+            <p class="desc">⚠️ Pastikan Anda sudah melakukan <strong>Download Backup Lengkap (.json)</strong> sebelum menghapus data apa pun.</p>
+
+            <div class="reset-grid">
+              <div class="reset-item">
+                <div>
+                  <strong>Hapus Hasil Ujian saja</strong>
+                  <span>Paling sering dipakai untuk ganti sesi ujian. Data soal &amp; siswa tetap aman.</span>
+                </div>
+                <button type="button" class="btn btn-outline-danger btn-sm" onclick="openResetModal('hasil')">Hapus Hasil Ujian</button>
+              </div>
+              <div class="reset-item">
+                <div>
+                  <strong>Hapus Bank Soal saja</strong>
+                  <span>Mengosongkan seluruh tabel soal. Data siswa &amp; hasil ujian tetap aman.</span>
+                </div>
+                <button type="button" class="btn btn-outline-danger btn-sm" onclick="openResetModal('soal')">Hapus Bank Soal</button>
+              </div>
+              <div class="reset-item">
+                <div>
+                  <strong>Hapus Data Siswa saja</strong>
+                  <span>Mengosongkan seluruh akun siswa. Data soal &amp; hasil ujian tetap aman.</span>
+                </div>
+                <button type="button" class="btn btn-outline-danger btn-sm" onclick="openResetModal('siswa')">Hapus Data Siswa</button>
+              </div>
+              <div class="reset-item">
+                <div>
+                  <strong>Reset Semua Data</strong>
+                  <span>Menghapus seluruh hasil ujian, bank soal, dan data siswa sekaligus.</span>
+                </div>
+                <button type="button" class="btn btn-danger btn-sm" onclick="openResetModal('semua')">Reset Semua Data</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </main>
   </section>
+
+  <!-- Modal Konfirmasi Reset Data -->
+  <div id="modal-reset-confirm" class="modal-backdrop hidden" onclick="handleResetModalBackdrop(event)">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+      <div id="reset-modal-title" class="modal-header">⚠️ Peringatan Hapus Data</div>
+      <div class="modal-body">
+        <p id="reset-modal-desc">Anda akan menghapus data secara permanen.</p>
+        <div class="alert alert-danger" style="margin-bottom:14px;">
+          Disarankan untuk melakukan <strong>Backup Lengkap (.json)</strong> terlebih dahulu sebelum melanjutkan tindakan ini.
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label" for="reset-confirm-code">Masukkan Kode Konfirmasi untuk melanjutkan:</label>
+          <input type="text" id="reset-confirm-code" class="form-control" placeholder="Ketik kode konfirmasi..." autocomplete="off" />
+          <div id="reset-modal-error" style="color:var(--danger-600);font-size:0.82rem;margin-top:6px;display:none;"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeResetModal()">Batal</button>
+        <button type="button" id="btn-confirm-reset" class="btn btn-danger btn-sm" onclick="executeResetData()">Ya, Hapus Permanen</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     // =========================================================================
@@ -1613,6 +1890,7 @@
     const SUPABASE_URL = 'https://jxbapwfxmzibtkukeddr.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_T0UxZl7r8Q8OkcsXDO-Gkg_5dcJqOmf';
     const ADMIN_PASSWORD = 'admin123';
+    const KODE_RESET = '090090';
     // =========================================================================
 
     const isConfigured =
@@ -2061,9 +2339,12 @@
       document.querySelectorAll('.admin-tab').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.tab === tab);
       });
-      ['pengaturan', 'soal', 'siswa', 'hasil'].forEach(name => {
+      ['pengaturan', 'soal', 'siswa', 'hasil', 'backup'].forEach(name => {
         document.getElementById(`admin-tab-${name}`).classList.toggle('hidden', name !== tab);
       });
+      if (tab === 'backup') {
+        updateBackupCounts();
+      }
     }
 
     async function loadAllAdminData() {
@@ -2077,6 +2358,7 @@
         loadSiswa(),
         loadHasil()
       ]);
+      updateBackupCounts();
     }
 
     // --- Pengaturan Ujian ---
@@ -3419,6 +3701,410 @@
         showToast(`Gagal membaca file Word: ${err.message}`, 'error');
       } finally {
         input.value = '';
+      }
+    }
+
+    // ===================== BACKUP, RESTORE & RESET DATA =====================
+    let pendingRestoreData = null;
+    let pendingResetTarget = null;
+
+    function updateBackupCounts() {
+      const elSiswa = document.getElementById('backup-count-siswa');
+      const elSoal = document.getElementById('backup-count-soal');
+      const elHasil = document.getElementById('backup-count-hasil');
+      if (elSiswa) elSiswa.textContent = (state.adminSiswa || []).length;
+      if (elSoal) elSoal.textContent = (state.adminSoal || []).length;
+      if (elHasil) elHasil.textContent = (state.adminHasil || []).length;
+    }
+
+    function getSanitizedBackupLabel() {
+      const raw = (document.getElementById('backup-label')?.value || '').trim();
+      if (!raw) return '';
+      return raw.replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '');
+    }
+
+    function buildArchiveFilename(prefix, ext) {
+      const label = getSanitizedBackupLabel();
+      const dateStr = new Date().toISOString().slice(0, 10);
+      return label
+        ? `${prefix}_${label}_${dateStr}.${ext}`
+        : `${prefix}_${dateStr}.${ext}`;
+    }
+
+    async function downloadBackupJSON() {
+      const btn = document.getElementById('btn-backup-json');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Menyiapkan Backup...';
+      }
+
+      try {
+        const sb = ensureSupabase();
+        const [pRes, sRes, qRes, hRes] = await Promise.all([
+          sb.from('pengaturan_ujian').select('*').order('id', { ascending: true }),
+          sb.from('siswa').select('*').order('id', { ascending: true }),
+          sb.from('soal').select('*').order('nomor', { ascending: true }),
+          sb.from('hasil_ujian').select('*').order('waktu_selesai', { ascending: false })
+        ]);
+
+        if (pRes.error) throw pRes.error;
+        if (sRes.error) throw sRes.error;
+        if (qRes.error) throw qRes.error;
+        if (hRes.error) throw hRes.error;
+
+        const payload = {
+          app: '090-CBT',
+          version: '1.0',
+          label: getSanitizedBackupLabel() || null,
+          exported_at: new Date().toISOString(),
+          pengaturan_ujian: pRes.data || [],
+          siswa: sRes.data || [],
+          soal: qRes.data || [],
+          hasil_ujian: hRes.data || []
+        };
+
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = buildArchiveFilename('Backup_090CBT', 'json');
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        showToast('Backup lengkap (.json) berhasil diunduh.', 'success');
+      } catch (err) {
+        showToast(`Gagal mengunduh backup: ${err.message}`, 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '⬇ Download Backup Lengkap (.json)';
+        }
+      }
+    }
+
+    async function downloadRekapNilaiXLSX() {
+      const btn = document.getElementById('btn-backup-xlsx');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Menyiapkan Excel...';
+      }
+
+      try {
+        const xlsx = ensureXLSX();
+        const sb = ensureSupabase();
+        const { data, error } = await sb
+          .from('hasil_ujian')
+          .select('*')
+          .order('waktu_selesai', { ascending: false });
+
+        if (error) throw error;
+        const list = data || [];
+        if (!list.length) {
+          showToast('Belum ada data hasil ujian untuk diekspor.', 'info');
+          return;
+        }
+
+        const rows = list.map((h, idx) => ({
+          No: idx + 1,
+          NIS: h.nis || '',
+          Nama: h.nama || '',
+          Kelas: h.kelas || '',
+          Nilai: Number(h.nilai ?? 0),
+          'Waktu Selesai': formatDateTime(h.waktu_selesai),
+          'Detail Jawaban': JSON.stringify(h.jawaban_siswa || {})
+        }));
+
+        const ws = xlsx.utils.json_to_sheet(rows);
+        ws['!cols'] = [
+          { wch: 6 },
+          { wch: 15 },
+          { wch: 28 },
+          { wch: 14 },
+          { wch: 10 },
+          { wch: 22 },
+          { wch: 45 }
+        ];
+        const wb = xlsx.utils.book_new();
+        xlsx.utils.book_append_sheet(wb, ws, 'Rekap Nilai');
+        xlsx.writeFile(wb, buildArchiveFilename('Rekap_Nilai_090CBT', 'xlsx'));
+
+        showToast('Rekap nilai Excel (.xlsx) berhasil diunduh.', 'success');
+      } catch (err) {
+        showToast(`Gagal mengekspor rekap nilai: ${err.message}`, 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '⬇ Download Rekap Nilai (.xlsx)';
+        }
+      }
+    }
+
+    async function handleRestoreFile(event) {
+      const input = event.target;
+      const file = input.files && input.files[0];
+      if (!file) return;
+
+      const previewEl = document.getElementById('restore-preview');
+      pendingRestoreData = null;
+
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+
+        if (!parsed || typeof parsed !== 'object') {
+          throw new Error('Format file JSON tidak valid.');
+        }
+
+        const hasValidTable =
+          Array.isArray(parsed.pengaturan_ujian) ||
+          Array.isArray(parsed.siswa) ||
+          Array.isArray(parsed.soal) ||
+          Array.isArray(parsed.hasil_ujian);
+
+        if (!hasValidTable) {
+          throw new Error('File JSON tidak berisi struktur backup 090-CBT (pengaturan_ujian, siswa, soal, hasil_ujian).');
+        }
+
+        const normalized = {
+          pengaturan_ujian: Array.isArray(parsed.pengaturan_ujian) ? parsed.pengaturan_ujian : null,
+          siswa: Array.isArray(parsed.siswa) ? parsed.siswa : null,
+          soal: Array.isArray(parsed.soal) ? parsed.soal : null,
+          hasil_ujian: Array.isArray(parsed.hasil_ujian) ? parsed.hasil_ujian : null
+        };
+
+        pendingRestoreData = normalized;
+
+        const cPengaturan = normalized.pengaturan_ujian ? normalized.pengaturan_ujian.length : 0;
+        const cSiswa = normalized.siswa ? normalized.siswa.length : 0;
+        const cSoal = normalized.soal ? normalized.soal.length : 0;
+        const cHasil = normalized.hasil_ujian ? normalized.hasil_ujian.length : 0;
+
+        previewEl.innerHTML = `
+          <div class="import-preview-meta">
+            📄 File: <strong>${escapeHtml(file.name)}</strong>${parsed.label ? ` (Label: <strong>${escapeHtml(parsed.label)}</strong>)` : ''}
+          </div>
+          <div class="backup-count-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:12px;">
+            <div class="backup-count-box"><div class="num" style="font-size:1.15rem;">${cPengaturan}</div><div class="lbl">Pengaturan</div></div>
+            <div class="backup-count-box"><div class="num" style="font-size:1.15rem;">${cSiswa}</div><div class="lbl">Siswa</div></div>
+            <div class="backup-count-box"><div class="num" style="font-size:1.15rem;">${cSoal}</div><div class="lbl">Soal</div></div>
+            <div class="backup-count-box"><div class="num" style="font-size:1.15rem;">${cHasil}</div><div class="lbl">Hasil Ujian</div></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="btn-confirm-restore" class="btn btn-primary btn-sm" onclick="confirmRestoreData()">Konfirmasi Restore</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="cancelRestoreData()">Batal</button>
+          </div>
+        `;
+        previewEl.classList.remove('hidden');
+      } catch (err) {
+        previewEl.classList.add('hidden');
+        previewEl.innerHTML = '';
+        showToast(`Gagal membaca file backup: ${err.message}`, 'error');
+      } finally {
+        input.value = '';
+      }
+    }
+
+    function cancelRestoreData() {
+      pendingRestoreData = null;
+      const previewEl = document.getElementById('restore-preview');
+      if (previewEl) {
+        previewEl.classList.add('hidden');
+        previewEl.innerHTML = '';
+      }
+    }
+
+    function stripRowId(rows) {
+      return (rows || []).map(row => {
+        const copy = { ...row };
+        delete copy.id;
+        return copy;
+      });
+    }
+
+    async function confirmRestoreData() {
+      if (!pendingRestoreData) return;
+      const clearFirst = document.getElementById('restore-replace-checkbox').checked;
+      const msg = clearFirst
+        ? 'Tabel yang ada di file backup akan DIKOSONGKAN terlebih dahulu lalu diisi ulang dari backup. Lanjutkan?'
+        : 'Pulihkan data dari file backup ke Supabase?';
+
+      if (!window.confirm(msg)) return;
+
+      const btn = document.getElementById('btn-confirm-restore');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Memulihkan...';
+      }
+
+      try {
+        const sb = ensureSupabase();
+
+        // 1. pengaturan_ujian
+        if (pendingRestoreData.pengaturan_ujian) {
+          const rows = stripRowId(pendingRestoreData.pengaturan_ujian);
+          if (clearFirst) {
+            const { error } = await sb.from('pengaturan_ujian').delete().gt('id', 0);
+            if (error) throw error;
+          }
+          if (rows.length) {
+            const { error } = await sb.from('pengaturan_ujian').insert(rows);
+            if (error) throw error;
+          }
+        }
+
+        // 2. siswa
+        if (pendingRestoreData.siswa) {
+          const rows = stripRowId(pendingRestoreData.siswa);
+          if (clearFirst) {
+            const { error } = await sb.from('siswa').delete().gt('id', 0);
+            if (error) throw error;
+            if (rows.length) {
+              const { error: insErr } = await sb.from('siswa').insert(rows);
+              if (insErr) throw insErr;
+            }
+          } else if (rows.length) {
+            const { error } = await sb.from('siswa').upsert(rows, { onConflict: 'nis' });
+            if (error) throw error;
+          }
+        }
+
+        // 3. soal
+        if (pendingRestoreData.soal) {
+          const rows = stripRowId(pendingRestoreData.soal);
+          if (clearFirst) {
+            const { error } = await sb.from('soal').delete().gt('id', 0);
+            if (error) throw error;
+            if (rows.length) {
+              const { error: insErr } = await sb.from('soal').insert(rows);
+              if (insErr) throw insErr;
+            }
+          } else if (rows.length) {
+            const { error } = await sb.from('soal').upsert(rows, { onConflict: 'nomor' });
+            if (error) throw error;
+          }
+        }
+
+        // 4. hasil_ujian
+        if (pendingRestoreData.hasil_ujian) {
+          const rows = stripRowId(pendingRestoreData.hasil_ujian);
+          if (clearFirst) {
+            const { error } = await sb.from('hasil_ujian').delete().gt('id', 0);
+            if (error) throw error;
+          }
+          if (rows.length) {
+            const { error } = await sb.from('hasil_ujian').insert(rows);
+            if (error) throw error;
+          }
+        }
+
+        cancelRestoreData();
+        await loadAllAdminData();
+        showToast('Restore backup berhasil! Semua tabel telah diperbarui.', 'success');
+      } catch (err) {
+        showToast(`Gagal me-restore data: ${err.message}`, 'error');
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Konfirmasi Restore';
+        }
+      }
+    }
+
+    // --- Reset / Kosongkan Data dengan Modal Konfirmasi ---
+    function openResetModal(target) {
+      pendingResetTarget = target;
+      const labels = {
+        hasil: {
+          title: '⚠️ Hapus Semua Hasil Ujian',
+          desc: 'Seluruh data pada tabel hasil_ujian akan dihapus permanen. Data soal dan siswa tetap aman.'
+        },
+        soal: {
+          title: '⚠️ Hapus Seluruh Bank Soal',
+          desc: 'Seluruh data pada tabel soal akan dihapus permanen. Data siswa dan hasil ujian tetap aman.'
+        },
+        siswa: {
+          title: '⚠️ Hapus Seluruh Data Siswa',
+          desc: 'Seluruh data pada tabel siswa akan dihapus permanen. Data soal dan hasil ujian tetap aman.'
+        },
+        semua: {
+          title: '🚨 Reset Semua Data Ujian',
+          desc: 'PERINGATAN KERAS: Seluruh hasil ujian, bank soal, dan data siswa akan dihapus permanen!'
+        }
+      };
+
+      const info = labels[target] || labels.hasil;
+      document.getElementById('reset-modal-title').textContent = info.title;
+      document.getElementById('reset-modal-desc').textContent = info.desc;
+      document.getElementById('reset-confirm-code').value = '';
+      const errEl = document.getElementById('reset-modal-error');
+      errEl.style.display = 'none';
+      errEl.textContent = '';
+
+      document.getElementById('modal-reset-confirm').classList.remove('hidden');
+      setTimeout(() => document.getElementById('reset-confirm-code').focus(), 50);
+    }
+
+    function closeResetModal() {
+      pendingResetTarget = null;
+      document.getElementById('modal-reset-confirm').classList.add('hidden');
+    }
+
+    function handleResetModalBackdrop(event) {
+      if (event.target.id === 'modal-reset-confirm') {
+        closeResetModal();
+      }
+    }
+
+    async function executeResetData() {
+      if (!pendingResetTarget) return;
+      const inputCode = document.getElementById('reset-confirm-code').value.trim();
+      const errEl = document.getElementById('reset-modal-error');
+
+      if (inputCode !== KODE_RESET) {
+        errEl.textContent = 'Kode konfirmasi salah! Penghapusan dibatalkan.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      errEl.style.display = 'none';
+      const btn = document.getElementById('btn-confirm-reset');
+      btn.disabled = true;
+      btn.textContent = 'Menghapus...';
+
+      try {
+        const sb = ensureSupabase();
+        const target = pendingResetTarget;
+
+        if (target === 'hasil' || target === 'semua') {
+          const { error } = await sb.from('hasil_ujian').delete().gt('id', 0);
+          if (error) throw error;
+        }
+        if (target === 'soal' || target === 'semua') {
+          const { error } = await sb.from('soal').delete().gt('id', 0);
+          if (error) throw error;
+        }
+        if (target === 'siswa' || target === 'semua') {
+          const { error } = await sb.from('siswa').delete().gt('id', 0);
+          if (error) throw error;
+        }
+
+        const msgMap = {
+          hasil: 'Seluruh hasil ujian berhasil dihapus.',
+          soal: 'Seluruh bank soal berhasil dihapus.',
+          siswa: 'Seluruh data siswa berhasil dihapus.',
+          semua: 'Semua data (hasil ujian, soal, dan siswa) berhasil direset.'
+        };
+
+        closeResetModal();
+        await loadAllAdminData();
+        resetSoalForm();
+        showToast(msgMap[target] || 'Data berhasil dihapus.', 'success');
+      } catch (err) {
+        showToast(`Gagal menghapus data: ${err.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Ya, Hapus Permanen';
       }
     }
   </script>
