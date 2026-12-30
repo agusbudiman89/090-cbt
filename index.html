@@ -1671,6 +1671,28 @@
               <span><strong>Aktifkan Anti-Curang Global</strong> — Deteksi keluar fullscreen, pindah tab/minimize, dan split screen selama ujian. Matikan saat simulasi/uji coba.</span>
             </label>
           </div>
+
+          <form id="form-ubah-password-admin" class="form-panel" style="margin-top:20px;margin-bottom:0;" onsubmit="handleChangeAdminPassword(event)">
+            <h3>Keamanan — Ubah Password Admin</h3>
+            <div class="form-row">
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="admin-pass-lama">Password Admin Saat Ini</label>
+                <input type="password" id="admin-pass-lama" class="form-control" placeholder="Masukkan password lama" required />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="admin-pass-baru">Password Admin Baru</label>
+                <input type="password" id="admin-pass-baru" class="form-control" placeholder="Minimal 6 karakter" minlength="6" required />
+              </div>
+            </div>
+            <div class="form-group" style="margin-top:14px;margin-bottom:14px;">
+              <label class="form-label" for="admin-pass-konfirmasi">Konfirmasi Password Baru</label>
+              <input type="password" id="admin-pass-konfirmasi" class="form-control" placeholder="Ulangi password baru" minlength="6" required />
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="submit" id="btn-ubah-password-admin" class="btn btn-dark btn-sm">Simpan Password Baru</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="resetAdminPasswordDefault()">Reset ke Default</button>
+            </div>
+          </form>
         </div>
       </div>
 
@@ -1701,6 +1723,12 @@
               <label class="toggle-row" for="set-acak-soal" style="padding:10px 14px;background:#fff;">
                 <input type="checkbox" id="set-acak-soal" onchange="setAcakSoalEnabled(this.checked); showToast(this.checked ? 'Acak soal diaktifkan.' : 'Acak soal dinonaktifkan.', 'success');" />
                 <span><strong>Acak Urutan Soal</strong> — Setiap siswa akan menerima urutan soal yang berbeda pada tiap nomor saat ujian dimulai.</span>
+              </label>
+            </div>
+            <div style="margin-top:10px;">
+              <label class="toggle-row" for="set-acak-opsi" style="padding:10px 14px;background:#fff;">
+                <input type="checkbox" id="set-acak-opsi" onchange="setAcakOpsiEnabled(this.checked); showToast(this.checked ? 'Acak pilihan jawaban diaktifkan.' : 'Acak pilihan jawaban dinonaktifkan.', 'success');" />
+                <span><strong>Acak Pilihan Jawaban (A–E)</strong> — Urutan isi pilihan jawaban akan diacak berbeda-beda pada tiap siswa. Kunci jawaban tetap akurat.</span>
               </label>
             </div>
           </div>
@@ -2196,7 +2224,9 @@
     const ADMIN_PASSWORD = 'admin123';
     const KODE_RESET = '090090';
     const MAX_PELANGGARAN = 5;
+    const ADMIN_PASSWORD_STORAGE_KEY = '090cbt_admin_password';
     const ACAK_SOAL_STORAGE_KEY = '090cbt_acak_soal_enabled';
+    const ACAK_OPSI_STORAGE_KEY = '090cbt_acak_opsi_enabled';
     // =========================================================================
 
     const isConfigured =
@@ -2218,6 +2248,7 @@
       pengaturan: null,      // row dari pengaturan_ujian
       questions: [],         // array soal untuk ujian siswa
       answers: {},           // { [nomor_soal]: 'A' | 'B' | ... }
+      optionOrders: {},      // { [nomor_soal]: ['C', 'A', 'D', 'B', ...] }
       currentIndex: 0,
       remainingSeconds: 0,
       timerInterval: null,
@@ -2564,6 +2595,16 @@
         state.pengaturan = pengaturan;
         state.questions = examQuestions;
         state.answers = {};
+        state.optionOrders = {};
+        if (isAcakOpsiEnabled()) {
+          examQuestions.forEach(q => {
+            const keys = ['A', 'B', 'C', 'D', 'E'].filter(k => {
+              const val = q[`pilihan_${k.toLowerCase()}`];
+              return val !== null && val !== undefined && String(val).trim() !== '';
+            });
+            state.optionOrders[q.nomor] = shuffleArray(keys);
+          });
+        }
         state.currentIndex = 0;
         state.isSubmitting = false;
 
@@ -2582,7 +2623,7 @@
       setLoginError('');
       const inputPass = document.getElementById('admin-password').value;
 
-      if (inputPass !== ADMIN_PASSWORD) {
+      if (inputPass !== getAdminPassword()) {
         setLoginError('Password admin salah.');
         return;
       }
@@ -2593,12 +2634,60 @@
       loadAllAdminData();
     }
 
+    function getAdminPassword() {
+      try {
+        const stored = localStorage.getItem(ADMIN_PASSWORD_STORAGE_KEY);
+        return stored && stored.trim() ? stored : ADMIN_PASSWORD;
+      } catch {
+        return ADMIN_PASSWORD;
+      }
+    }
+
+    function handleChangeAdminPassword(e) {
+      e.preventDefault();
+      const lama = document.getElementById('admin-pass-lama').value;
+      const baru = document.getElementById('admin-pass-baru').value;
+      const konfirmasi = document.getElementById('admin-pass-konfirmasi').value;
+
+      if (lama !== getAdminPassword()) {
+        showToast('Password admin saat ini salah.', 'error');
+        return;
+      }
+      if (baru.length < 6) {
+        showToast('Password baru minimal 6 karakter.', 'error');
+        return;
+      }
+      if (baru !== konfirmasi) {
+        showToast('Konfirmasi password baru tidak cocok.', 'error');
+        return;
+      }
+
+      try {
+        localStorage.setItem(ADMIN_PASSWORD_STORAGE_KEY, baru);
+        document.getElementById('form-ubah-password-admin').reset();
+        showToast('Password admin berhasil diperbarui.', 'success');
+      } catch {
+        showToast('Gagal menyimpan password admin ke penyimpanan browser.', 'error');
+      }
+    }
+
+    function resetAdminPasswordDefault() {
+      try {
+        localStorage.removeItem(ADMIN_PASSWORD_STORAGE_KEY);
+        document.getElementById('form-ubah-password-admin').reset();
+        showToast('Password admin dikembalikan ke default.', 'info');
+      } catch {
+        showToast('Gagal mereset password admin.', 'error');
+      }
+    }
+
     function logoutToLogin() {
       stopTimer();
       stopAntiCheat();
       state.currentUser = null;
       state.questions = [];
       state.answers = {};
+      state.optionOrders = {};
       state.currentIndex = 0;
       state.isSubmitting = false;
       setLoginError('');
@@ -2675,18 +2764,29 @@
         { key: 'E', text: q.pilihan_e }
       ].filter(opt => opt.text !== null && opt.text !== undefined && String(opt.text).trim() !== '');
 
+      // Terapkan urutan pilihan acak jika diaktifkan
+      const customOrder = state.optionOrders && state.optionOrders[q.nomor];
+      let displayOptions = options;
+      if (Array.isArray(customOrder) && customOrder.length === options.length) {
+        const optMap = new Map(options.map(o => [o.key, o]));
+        displayOptions = customOrder.map(k => optMap.get(k)).filter(Boolean);
+      }
+
+      const displayKeys = ['A', 'B', 'C', 'D', 'E'];
       const selected = state.answers[q.nomor] || '';
       const container = document.getElementById('options-container');
       container.innerHTML = '';
 
-      options.forEach(opt => {
+      displayOptions.forEach((opt, idx) => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = `option-item${selected === opt.key ? ' selected' : ''}`;
+        const labelKey = displayKeys[idx] || opt.key;
         btn.innerHTML = `
-          <span class="option-key">${escapeHtml(opt.key)}</span>
+          <span class="option-key">${escapeHtml(labelKey)}</span>
           <span class="option-text">${sanitizeQuestionHtml(opt.text)}</span>
         `;
+        // Tetap simpan kunci asli (opt.key) agar penilaian akurat
         btn.addEventListener('click', () => selectAnswer(q.nomor, opt.key));
         container.appendChild(btn);
       });
@@ -2927,6 +3027,9 @@
 
         const acakSoalEl = document.getElementById('set-acak-soal');
         if (acakSoalEl) acakSoalEl.checked = isAcakSoalEnabled();
+
+        const acakOpsiEl = document.getElementById('set-acak-opsi');
+        if (acakOpsiEl) acakOpsiEl.checked = isAcakOpsiEnabled();
       } catch (err) {
         showToast(`Gagal memuat pengaturan: ${err.message}`, 'error');
       }
@@ -5486,6 +5589,23 @@
     function setAcakSoalEnabled(enabled) {
       try {
         localStorage.setItem(ACAK_SOAL_STORAGE_KEY, enabled ? 'true' : 'false');
+      } catch {
+        // Abaikan jika storage diblokir browser
+      }
+    }
+
+    function isAcakOpsiEnabled() {
+      try {
+        const stored = localStorage.getItem(ACAK_OPSI_STORAGE_KEY);
+        return stored === 'true';
+      } catch {
+        return false;
+      }
+    }
+
+    function setAcakOpsiEnabled(enabled) {
+      try {
+        localStorage.setItem(ACAK_OPSI_STORAGE_KEY, enabled ? 'true' : 'false');
       } catch {
         // Abaikan jika storage diblokir browser
       }
