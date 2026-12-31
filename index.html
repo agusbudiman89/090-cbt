@@ -235,6 +235,43 @@
       box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
     }
 
+    .password-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-wrapper .form-control {
+      padding-right: 42px;
+    }
+
+    .password-toggle-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--gray-500);
+      cursor: pointer;
+      padding: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .password-toggle-btn:hover {
+      color: var(--gray-800);
+      background: var(--gray-100);
+    }
+
+    .password-toggle-btn:focus-visible {
+      outline: 2px solid var(--emerald-500);
+      outline-offset: 1px;
+    }
+
     textarea.form-control {
       min-height: 92px;
       resize: vertical;
@@ -1453,7 +1490,13 @@
           </div>
           <div class="form-group">
             <label class="form-label" for="siswa-password">Password</label>
-            <input type="password" id="siswa-password" class="form-control" placeholder="Masukkan password siswa" required autocomplete="current-password" />
+            <div class="password-wrapper">
+              <input type="password" id="siswa-password" class="form-control" placeholder="Masukkan password siswa" required autocomplete="current-password" />
+              <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('siswa-password', this)" aria-label="Tampilkan password" title="Tampilkan / sembunyikan password">
+                <svg class="icon-eye" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="icon-eye-off hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+              </button>
+            </div>
           </div>
           <div class="form-group">
             <label class="form-label" for="siswa-token">Token Ujian</label>
@@ -1466,7 +1509,13 @@
         <form id="form-login-admin" class="hidden" onsubmit="handleAdminLogin(event)">
           <div class="form-group">
             <label class="form-label" for="admin-password">Password Admin</label>
-            <input type="password" id="admin-password" class="form-control" placeholder="Masukkan password admin" required />
+            <div class="password-wrapper">
+              <input type="password" id="admin-password" class="form-control" placeholder="Masukkan password admin" required />
+              <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('admin-password', this)" aria-label="Tampilkan password" title="Tampilkan / sembunyikan password">
+                <svg class="icon-eye" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="icon-eye-off hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+              </button>
+            </div>
           </div>
           <button type="submit" class="btn btn-dark btn-block">Masuk Dashboard Admin</button>
         </form>
@@ -1706,11 +1755,22 @@
             </table>
           </div>
 
-          <div class="form-group" style="margin-bottom:0;">
-            <label class="toggle-row" for="set-anticheat">
-              <input type="checkbox" id="set-anticheat" checked onchange="setAntiCheatEnabled(this.checked); showToast('Pengaturan Anti-Curang diperbarui.', 'success');" />
-              <span><strong>Aktifkan Anti-Curang Global</strong> — Deteksi keluar fullscreen, pindah tab/minimize, dan split screen selama ujian. Matikan saat simulasi/uji coba.</span>
-            </label>
+          <div class="form-panel" style="margin-bottom:20px;">
+            <h3>Pengaturan Anti-Curang Global</h3>
+            <div class="form-group" style="margin-bottom:14px;">
+              <label class="toggle-row" for="set-anticheat" style="background:#fff;">
+                <input type="checkbox" id="set-anticheat" checked onchange="setAntiCheatEnabled(this.checked); showToast('Pengaturan Anti-Curang diperbarui.', 'success');" />
+                <span><strong>Aktifkan Anti-Curang Global</strong> — Deteksi keluar fullscreen, pindah tab/minimize, dan split screen selama ujian. Matikan saat simulasi/uji coba.</span>
+              </label>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="set-max-pelanggaran">Batas Maksimal Pelanggaran</label>
+              <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                <input type="number" id="set-max-pelanggaran" class="form-control" min="1" max="50" value="5" style="max-width:120px;" />
+                <button type="button" class="btn btn-primary btn-sm" onclick="handleSaveMaxPelanggaran()">Simpan Batas</button>
+                <span style="font-size:0.84rem;color:var(--gray-600);">Saat mencapai batas pelanggaran tersebut, jawaban otomatis terkirim. (Contoh: batas <strong>3</strong> → pelanggaran ke-3 langsung mengirim jawaban.)</span>
+              </div>
+            </div>
           </div>
 
           <form id="form-ubah-password-admin" class="form-panel" style="margin-top:20px;margin-bottom:0;" onsubmit="handleChangeAdminPassword(event)">
@@ -1718,168 +1778,33 @@
             <div class="form-row">
               <div class="form-group" style="margin-bottom:0;">
                 <label class="form-label" for="admin-pass-lama">Password Admin Saat Ini</label>
-                <input type="password" id="admin-pass-lama" class="form-control" placeholder="Masukkan password lama" required />
+                <div class="password-wrapper">
+                  <input type="password" id="admin-pass-lama" class="form-control" placeholder="Masukkan password lama" required />
+                  <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('admin-pass-lama', this)" aria-label="Tampilkan password" title="Tampilkan / sembunyikan password">
+                    <svg class="icon-eye" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <svg class="icon-eye-off hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                  </button>
+                </div>
               </div>
               <div class="form-group" style="margin-bottom:0;">
                 <label class="form-label" for="admin-pass-baru">Password Admin Baru</label>
-                <input type="password" id="admin-pass-baru" class="form-control" placeholder="Minimal 6 karakter" minlength="6" required />
+                <div class="password-wrapper">
+                  <input type="password" id="admin-pass-baru" class="form-control" placeholder="Minimal 6 karakter" minlength="6" required />
+                  <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('admin-pass-baru', this)" aria-label="Tampilkan password" title="Tampilkan / sembunyikan password">
+                    <svg class="icon-eye" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <svg class="icon-eye-off hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                  </button>
+                </div>
               </div>
             </div>
             <div class="form-group" style="margin-top:14px;margin-bottom:14px;">
               <label class="form-label" for="admin-pass-konfirmasi">Konfirmasi Password Baru</label>
-              <input type="password" id="admin-pass-konfirmasi" class="form-control" placeholder="Ulangi password baru" minlength="6" required />
-            </div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <button type="submit" id="btn-ubah-password-admin" class="btn btn-dark btn-sm">Simpan Password Baru</button>
-              <button type="button" class="btn btn-secondary btn-sm" onclick="resetAdminPasswordDefault()">Reset ke Default</button>
-            </div>
-          </form>
-        </div>
-      </div>
-
-      <!-- Tab: Kelola Soal -->
-      <div id="admin-tab-soal" class="card hidden">
-        <div class="card-body">
-          <div class="section-header">
-            <div>
-              <h2>Kelola Soal</h2>
-              <p>Tambah, ubah, atau hapus butir soal pilihan ganda (A–E) sesuai mata pelajaran.</p>
-            </div>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="resetSoalForm()">+ Soal Baru</button>
-          </div>
-
-          <div class="form-panel" style="padding:14px 18px;margin-bottom:18px;background:var(--gray-50);">
-            <div class="form-row" style="align-items:end;">
-              <div class="form-group" style="margin-bottom:0;">
-                <label class="form-label" for="filter-soal-mapel">Pilih / Filter Mata Pelajaran</label>
-                <select id="filter-soal-mapel" class="form-control" onchange="onFilterSoalMapelChange()">
-                  <option value="__ALL__">Semua Mata Pelajaran</option>
-                </select>
-              </div>
-              <div style="font-size:0.84rem;color:var(--gray-600);padding-bottom:8px;">
-                Menampilkan: <strong id="filter-soal-count">0</strong> soal
-              </div>
-            </div>
-            <div style="margin-top:12px;">
-              <label class="toggle-row" for="set-acak-soal" style="padding:10px 14px;background:#fff;">
-                <input type="checkbox" id="set-acak-soal" onchange="setAcakSoalEnabled(this.checked); showToast(this.checked ? 'Acak soal diaktifkan.' : 'Acak soal dinonaktifkan.', 'success');" />
-                <span><strong>Acak Urutan Soal</strong> — Setiap siswa akan menerima urutan soal yang berbeda pada tiap nomor saat ujian dimulai.</span>
-              </label>
-            </div>
-            <div style="margin-top:10px;">
-              <label class="toggle-row" for="set-acak-opsi" style="padding:10px 14px;background:#fff;">
-                <input type="checkbox" id="set-acak-opsi" onchange="setAcakOpsiEnabled(this.checked); showToast(this.checked ? 'Acak pilihan jawaban diaktifkan.' : 'Acak pilihan jawaban dinonaktifkan.', 'success');" />
-                <span><strong>Acak Pilihan Jawaban (A–E)</strong> — Urutan isi pilihan jawaban akan diacak berbeda-beda pada tiap siswa. Kunci jawaban tetap akurat.</span>
-              </label>
-            </div>
-          </div>
-
-          <div class="import-panel">
-            <div class="import-panel-header">
-              <div>
-                <h3>Import Massal Soal (Word)</h3>
-                <p>Unduh template Word (.docx), isi soal beserta rumus/gambar, lalu unggah sekaligus.</p>
-              </div>
-              <div class="import-actions">
-                <button type="button" class="btn btn-outline-primary btn-sm" onclick="downloadTemplateSoalWord()">⬇ Download Template Word (.docx)</button>
-                <label class="btn btn-dark btn-sm file-btn">
-                  ⬆ Import Word (.docx)
-                  <input type="file" id="import-soal-word-file" accept=".docx" onchange="handleImportSoalWordFile(event)" />
-                </label>
-              </div>
-            </div>
-            <label class="import-option" for="import-soal-replace">
-              <input type="checkbox" id="import-soal-replace" />
-              <span>Hapus data lama sebelum import</span>
-            </label>
-            <div id="import-soal-preview" class="import-preview hidden"></div>
-          </div>
-
-          <form id="form-soal" class="form-panel" onsubmit="saveSoal(event)">
-            <h3 id="soal-form-title">Tambah Soal Baru</h3>
-            <input type="hidden" id="soal-id" />
-            <div class="form-row">
-              <div class="form-group">
-                <label class="form-label" for="soal-mapel">Mata Pelajaran</label>
-                <select id="soal-mapel" class="form-control">
-                  <option value="">Umum / Tanpa Mapel</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="soal-tipe">Tipe Soal</label>
-                <select id="soal-tipe" class="form-control" onchange="onSoalTipeChange()">
-                  <option value="pg">Pilihan Ganda (1 Jawaban)</option>
-                  <option value="pg_multi">Pilihan Ganda Multi Jawaban</option>
-                  <option value="benar_salah">Pernyataan Benar / Salah</option>
-                  <option value="essay">Isian Singkat / Essay (Koreksi Manual)</option>
-                </select>
-              </div>
-            </div>
-            <div class="form-row">
-              <div class="form-group">
-                <label class="form-label" for="soal-nomor">Nomor Soal</label>
-                <input type="number" id="soal-nomor" class="form-control" min="1" required />
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="soal-bobot">Skor / Bobot Soal</label>
-                <input type="number" id="soal-bobot" class="form-control" min="0" step="0.5" value="1" required />
-                <div style="font-size:0.76rem;color:var(--gray-500);margin-top:4px;">Skor maksimal untuk butir soal ini.</div>
-              </div>
-            </div>
-            <div class="form-row">
-              <div class="form-group" id="soal-kunci-pg-wrap">
-                <label class="form-label" for="soal-kunci">Kunci Jawaban</label>
-                <select id="soal-kunci" class="form-control">
-                  <option value="A">A</option>
-                  <option value="B">B</option>
-                  <option value="C">C</option>
-                  <option value="D">D</option>
-                  <option value="E">E</option>
-                </select>
-              </div>
-              <div class="form-group hidden" id="soal-kunci-text-wrap">
-                <label class="form-label" for="soal-kunci-text" id="soal-kunci-text-label">Kunci Jawaban</label>
-                <input type="text" id="soal-kunci-text" class="form-control" placeholder="Contoh: A,C" />
-                <div id="soal-kunci-text-hint" style="font-size:0.78rem;color:var(--gray-500);margin-top:4px;"></div>
-              </div>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="soal-pertanyaan">Pertanyaan <span style="font-weight:400;color:var(--gray-500);">(Mendukung LaTeX <code>$...$</code> / <code>$$...$$</code> &amp; tag <code>&lt;img&gt;</code>)</span></label>
-              <textarea id="soal-pertanyaan" class="form-control" placeholder="Tulis pertanyaan di sini... Contoh rumus: $\frac{1}{2} + \sqrt{9}$" required oninput="updateSoalFormPreview()"></textarea>
-              <div class="image-toolbar">
-                <label class="btn btn-outline-primary btn-sm file-btn">
-                  🖼 Sisipkan Gambar
-                  <input type="file" id="soal-image-input" accept="image/*" onchange="handleQuestionImageUpload(event)" />
-                </label>
-                <button type="button" id="btn-remove-soal-image" class="btn btn-outline-danger btn-sm hidden" onclick="removeQuestionImages()">Hapus Gambar</button>
-                <span class="image-toolbar-hint">Otomatis dikompres (maks 800px) &amp; disimpan ke teks pertanyaan.</span>
-              </div>
-              <div id="soal-pertanyaan-preview" class="soal-live-preview hidden"></div>
-            </div>
-            <div id="soal-options-wrap">
-              <div class="form-row">
-                <div class="form-group">
-                  <label class="form-label" for="soal-a" id="label-soal-a">Pilihan A</label>
-                  <input type="text" id="soal-a" class="form-control" />
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="soal-b" id="label-soal-b">Pilihan B</label>
-                  <input type="text" id="soal-b" class="form-control" />
-                </div>
-              </div>
-              <div class="form-row">
-                <div class="form-group">
-                  <label class="form-label" for="soal-c" id="label-soal-c">Pilihan C</label>
-                  <input type="text" id="soal-c" class="form-control" />
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="soal-d" id="label-soal-d">Pilihan D</label>
-                  <input type="text" id="soal-d" class="form-control" />
-                </div>
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="soal-e" id="label-soal-e">Pilihan E <span style="font-weight:400;color:var(--gray-500);">(Opsional)</span></label>
-                <input type="text" id="soal-e" class="form-control" placeholder="Kosongkan jika hanya 4 pilihan / pernyataan" />
+              <div class="password-wrapper">
+                <input type="password" id="admin-pass-konfirmasi" class="form-control" placeholder="Ulangi password baru" minlength="6" required />
+                <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('admin-pass-konfirmasi', this)" aria-label="Tampilkan password" title="Tampilkan / sembunyikan password">
+                  <svg class="icon-eye" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  <svg class="icon-eye-off hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                </button>
               </div>
             </div>
             <div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -2382,6 +2307,7 @@
     const ADMIN_PASSWORD_STORAGE_KEY = '090cbt_admin_password';
     const ACAK_SOAL_STORAGE_KEY = '090cbt_acak_soal_enabled';
     const ACAK_OPSI_STORAGE_KEY = '090cbt_acak_opsi_enabled';
+    const MAX_PELANGGARAN_STORAGE_KEY = '090cbt_max_pelanggaran';
     // =========================================================================
 
     const isConfigured =
@@ -2539,8 +2465,6 @@
     }
 
     // --- Helper Kunci Aman untuk kolom karakter(1) di Supabase ---
-    // Menyimpan kunci panjang (pg_multi / benar_salah / essay) di dalam tag [[KUNCI:...]]
-    // agar kolom kunci_jawaban di database tetap 1 karakter (mis. 'A', 'B', atau 'E').
     function getDbSafeKunci(kunci, tipe) {
       const clean = String(kunci || '').trim();
       if (tipe === 'essay') return 'E';
@@ -2676,6 +2600,21 @@
     }
 
     // ===================== LOGIN =====================
+    function togglePasswordVisibility(inputId, btnEl) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+
+      if (btnEl) {
+        const eyeIcon = btnEl.querySelector('.icon-eye');
+        const eyeOffIcon = btnEl.querySelector('.icon-eye-off');
+        if (eyeIcon) eyeIcon.classList.toggle('hidden', isHidden);
+        if (eyeOffIcon) eyeOffIcon.classList.toggle('hidden', !isHidden);
+        btnEl.setAttribute('aria-label', isHidden ? 'Sembunyikan password' : 'Tampilkan password');
+      }
+    }
+
     function switchLoginTab(tab) {
       const isSiswa = tab === 'siswa';
       document.getElementById('tab-login-siswa').classList.toggle('active', isSiswa);
@@ -3161,10 +3100,11 @@
       if (state.isSubmitting) return;
       state.isSubmitting = true;
       stopTimer();
+      const maxPelanggaran = getMaxPelanggaran();
       const pelanggaranCount = antiCheatState.violations;
       const pelanggaranNotes = [...antiCheatState.notes];
       if (isAuto && autoReason === 'pelanggaran') {
-        pelanggaranNotes.push(`${formatTimeNow()} - Auto-submit: mencapai batas maksimal (${MAX_PELANGGARAN})`);
+        pelanggaranNotes.push(`${formatTimeNow()} - Auto-submit: mencapai batas maksimal (${maxPelanggaran})`);
       }
       stopAntiCheat();
 
@@ -3273,7 +3213,7 @@
       };
 
       const subtitleText = (isAuto && autoReason === 'pelanggaran')
-        ? `Ujian dikumpulkan otomatis karena mencapai batas maksimal pelanggaran (${pelanggaranCount}/${MAX_PELANGGARAN}).`
+        ? `Ujian dikumpulkan otomatis karena mencapai batas maksimal pelanggaran (${pelanggaranCount}/${maxPelanggaran}).`
         : isAuto
           ? 'Waktu ujian telah habis dan jawaban Anda otomatis disimpan.'
           : 'Jawaban Anda berhasil disimpan ke server.';
@@ -3653,6 +3593,8 @@
 
         const antiCheatEl = document.getElementById('set-anticheat');
         if (antiCheatEl) antiCheatEl.checked = isAntiCheatEnabled();
+        const maxPelanggaranEl = document.getElementById('set-max-pelanggaran');
+        if (maxPelanggaranEl) maxPelanggaranEl.value = getMaxPelanggaran();
         const acakSoalEl = document.getElementById('set-acak-soal');
         if (acakSoalEl) acakSoalEl.checked = isAcakSoalEnabled();
         const acakOpsiEl = document.getElementById('set-acak-opsi');
@@ -5705,15 +5647,14 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = buildArchiveFilename('Backup_090CBT', 'json');
+        a.download = buildArchiveFilename('backup-090-cbt', 'json');
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-
         showToast('Backup lengkap (.json) berhasil diunduh.', 'success');
       } catch (err) {
-        showToast(`Gagal mengunduh backup: ${err.message}`, 'error');
+        showToast(`Gagal membuat backup JSON: ${err.message}`, 'error');
       } finally {
         if (btn) {
           btn.disabled = false;
@@ -5722,73 +5663,53 @@
       }
     }
 
-    async function downloadRekapNilaiXLSX() {
-      const btn = document.getElementById('btn-backup-xlsx');
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = 'Menyiapkan Excel...';
-      }
-
+    function downloadRekapNilaiXLSX() {
       try {
-        const xlsx = ensureXLSX();
-        const sb = ensureSupabase();
-        const { data, error } = await sb
-          .from('hasil_ujian')
-          .select('*')
-          .order('waktu_selesai', { ascending: false });
-
-        if (error) throw error;
-        const list = data || [];
-        if (!list.length) {
-          showToast('Belum ada data hasil ujian untuk diekspor.', 'info');
+        const hasil = state.adminHasil || [];
+        if (!hasil.length) {
+          showToast('Belum ada data hasil ujian untuk diunduh.', 'info');
           return;
         }
-
-        const rows = list.map((h, idx) => {
+        const xlsx = ensureXLSX();
+        const attemptInfoMap = getHasilAttemptInfoMap(hasil);
+        const rows = hasil.map(h => {
           const jwbObj = h.jawaban_siswa && typeof h.jawaban_siswa === 'object' ? h.jawaban_siswa : {};
+          const attemptInfo = attemptInfoMap.get(h.id) || { text: '-' };
           const pelanggaran = Number(jwbObj._pelanggaran ?? 0);
           const catatan = Array.isArray(jwbObj._catatan_pelanggaran)
             ? jwbObj._catatan_pelanggaran.join('; ')
             : '';
           return {
-            No: idx + 1,
-            NIS: h.nis || '',
-            Nama: h.nama || '',
-            Kelas: h.kelas || '',
+            NIS: h.nis,
+            Nama: h.nama,
+            Kelas: h.kelas,
             'Mata Pelajaran': getHasilMapelLabel(h),
-            Nilai: Number(h.nilai ?? 0),
+            Keterangan: attemptInfo.text,
+            Nilai: h.nilai,
             Pelanggaran: pelanggaran,
             'Catatan Pelanggaran': catatan,
-            'Waktu Selesai': formatDateTime(h.waktu_selesai),
-            'Detail Jawaban': JSON.stringify(jwbObj)
+            'Waktu Selesai': formatDateTime(h.waktu_selesai)
           };
         });
 
         const ws = xlsx.utils.json_to_sheet(rows);
         ws['!cols'] = [
-          { wch: 6 },
           { wch: 15 },
           { wch: 28 },
-          { wch: 14 },
-          { wch: 26 },
+          { wch: 12 },
+          { wch: 24 },
+          { wch: 20 },
           { wch: 10 },
-          { wch: 13 },
+          { wch: 12 },
           { wch: 36 },
-          { wch: 22 },
-          { wch: 45 }
+          { wch: 22 }
         ];
         const wb = xlsx.utils.book_new();
         xlsx.utils.book_append_sheet(wb, ws, 'Rekap Nilai');
-        xlsx.writeFile(wb, buildArchiveFilename('Rekap_Nilai_090CBT', 'xlsx'));
-
+        xlsx.writeFile(wb, buildArchiveFilename('rekap-nilai-090-cbt', 'xlsx'));
         showToast('Rekap nilai Excel (.xlsx) berhasil diunduh.', 'success');
       } catch (err) {
-        showToast(`Gagal mengekspor rekap nilai: ${err.message}`, 'error');
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = '⬇ Download Rekap Nilai (.xlsx)';
-        }
+        showToast(`Gagal mengunduh rekap nilai: ${err.message}`, 'error');
       }
     }
 
@@ -5802,49 +5723,45 @@
 
       try {
         const text = await file.text();
-        const parsed = JSON.parse(text);
-
-        if (!parsed || typeof parsed !== 'object') {
+        const data = JSON.parse(text);
+        if (!data || typeof data !== 'object') {
           throw new Error('Format file JSON tidak valid.');
         }
 
-        const hasValidTable =
-          Array.isArray(parsed.pengaturan_ujian) ||
-          Array.isArray(parsed.siswa) ||
-          Array.isArray(parsed.soal) ||
-          Array.isArray(parsed.hasil_ujian);
+        const pCount = Array.isArray(data.pengaturan_ujian) ? data.pengaturan_ujian.length : 0;
+        const sCount = Array.isArray(data.siswa) ? data.siswa.length : 0;
+        const qCount = Array.isArray(data.soal) ? data.soal.length : 0;
+        const hCount = Array.isArray(data.hasil_ujian) ? data.hasil_ujian.length : 0;
 
-        if (!hasValidTable) {
-          throw new Error('File JSON tidak berisi struktur backup 090-CBT (pengaturan_ujian, siswa, soal, hasil_ujian).');
+        if (pCount + sCount + qCount + hCount === 0) {
+          throw new Error('File backup JSON kosong atau tidak memiliki tabel yang dikenali.');
         }
 
-        const normalized = {
-          pengaturan_ujian: Array.isArray(parsed.pengaturan_ujian) ? parsed.pengaturan_ujian : null,
-          siswa: Array.isArray(parsed.siswa) ? parsed.siswa : null,
-          soal: Array.isArray(parsed.soal) ? parsed.soal : null,
-          hasil_ujian: Array.isArray(parsed.hasil_ujian) ? parsed.hasil_ujian : null
-        };
-
-        pendingRestoreData = normalized;
-
-        const cPengaturan = normalized.pengaturan_ujian ? normalized.pengaturan_ujian.length : 0;
-        const cSiswa = normalized.siswa ? normalized.siswa.length : 0;
-        const cSoal = normalized.soal ? normalized.soal.length : 0;
-        const cHasil = normalized.hasil_ujian ? normalized.hasil_ujian.length : 0;
+        pendingRestoreData = data;
+        const exportedAt = data.exported_at ? formatDateTime(data.exported_at) : '-';
+        const labelInfo = data.label ? ` (${escapeHtml(data.label)})` : '';
 
         previewEl.innerHTML = `
           <div class="import-preview-meta">
-            📄 File: <strong>${escapeHtml(file.name)}</strong>${parsed.label ? ` (Label: <strong>${escapeHtml(parsed.label)}</strong>)` : ''}
+            📄 Arsip: <strong>${escapeHtml(file.name)}</strong>${labelInfo}<br/>
+            <span style="font-size:0.8rem;color:var(--gray-500);">Waktu backup: ${escapeHtml(exportedAt)}</span>
           </div>
-          <div class="backup-count-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:12px;">
-            <div class="backup-count-box"><div class="num" style="font-size:1.15rem;">${cPengaturan}</div><div class="lbl">Pengaturan</div></div>
-            <div class="backup-count-box"><div class="num" style="font-size:1.15rem;">${cSiswa}</div><div class="lbl">Siswa</div></div>
-            <div class="backup-count-box"><div class="num" style="font-size:1.15rem;">${cSoal}</div><div class="lbl">Soal</div></div>
-            <div class="backup-count-box"><div class="num" style="font-size:1.15rem;">${cHasil}</div><div class="lbl">Hasil Ujian</div></div>
+          <div class="import-preview-table" style="margin-bottom:12px;">
+            <table>
+              <thead>
+                <tr><th>Tabel</th><th>Jumlah Data</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Pengaturan Ujian</td><td><strong>${pCount}</strong></td></tr>
+                <tr><td>Siswa</td><td><strong>${sCount}</strong></td></tr>
+                <tr><td>Soal</td><td><strong>${qCount}</strong></td></tr>
+                <tr><td>Hasil Ujian</td><td><strong>${hCount}</strong></td></tr>
+              </tbody>
+            </table>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" id="btn-confirm-restore" class="btn btn-primary btn-sm" onclick="confirmRestoreData()">Konfirmasi Restore</button>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="cancelRestoreData()">Batal</button>
+            <button type="button" id="btn-confirm-restore" class="btn btn-primary btn-sm" onclick="confirmRestoreData()">Konfirmasi &amp; Restore Data</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="cancelRestore()">Batal</button>
           </div>
         `;
         previewEl.classList.remove('hidden');
@@ -5857,7 +5774,7 @@
       }
     }
 
-    function cancelRestoreData() {
+    function cancelRestore() {
       pendingRestoreData = null;
       const previewEl = document.getElementById('restore-preview');
       if (previewEl) {
@@ -5866,22 +5783,14 @@
       }
     }
 
-    function stripRowId(rows) {
-      return (rows || []).map(row => {
-        const copy = { ...row };
-        delete copy.id;
-        return copy;
-      });
-    }
-
     async function confirmRestoreData() {
       if (!pendingRestoreData) return;
-      const clearFirst = document.getElementById('restore-replace-checkbox').checked;
-      const msg = clearFirst
-        ? 'Tabel yang ada di file backup akan DIKOSONGKAN terlebih dahulu lalu diisi ulang dari backup. Lanjutkan?'
-        : 'Pulihkan data dari file backup ke Supabase?';
+      const replaceOld = document.getElementById('restore-replace-checkbox').checked;
+      const confirmMsg = replaceOld
+        ? 'PERHATIAN: Tabel yang ada di file backup akan DIKOSONGKAN terlebih dahulu sebelum data dipulihkan. Lanjutkan?'
+        : 'Pulihkan dan gabungkan data dari file backup ini ke database Supabase?';
 
-      if (!window.confirm(msg)) return;
+      if (!window.confirm(confirmMsg)) return;
 
       const btn = document.getElementById('btn-confirm-restore');
       if (btn) {
@@ -5893,103 +5802,106 @@
         const sb = ensureSupabase();
         const data = pendingRestoreData;
 
-        if (data.pengaturan_ujian) {
-          if (clearFirst) {
-            const { error } = await sb.from('pengaturan_ujian').delete().gt('id', 0);
-            if (error) throw error;
+        if (Array.isArray(data.pengaturan_ujian) && data.pengaturan_ujian.length > 0) {
+          if (replaceOld) {
+            const { error: delErr } = await sb.from('pengaturan_ujian').delete().gt('id', 0);
+            if (delErr) throw delErr;
           }
-          if (data.pengaturan_ujian.length) {
-            const { error } = await sb.from('pengaturan_ujian').insert(stripRowId(data.pengaturan_ujian));
-            if (error) throw error;
+          const rows = data.pengaturan_ujian.map(({ id, ...rest }) => rest);
+          const { error: insErr } = await sb.from('pengaturan_ujian').insert(rows);
+          if (insErr) throw insErr;
+        }
+
+        if (Array.isArray(data.siswa) && data.siswa.length > 0) {
+          if (replaceOld) {
+            const { error: delErr } = await sb.from('siswa').delete().gt('id', 0);
+            if (delErr) throw delErr;
+            const rows = data.siswa.map(({ id, ...rest }) => rest);
+            const { error: insErr } = await sb.from('siswa').insert(rows);
+            if (insErr) throw insErr;
+          } else {
+            const rows = data.siswa.map(({ id, ...rest }) => rest);
+            const { error: upErr } = await sb.from('siswa').upsert(rows, { onConflict: 'nis' });
+            if (upErr) throw upErr;
           }
         }
 
-        if (data.siswa) {
-          if (clearFirst) {
-            const { error } = await sb.from('siswa').delete().gt('id', 0);
-            if (error) throw error;
-            if (data.siswa.length) {
-              const { error: insErr } = await sb.from('siswa').insert(stripRowId(data.siswa));
-              if (insErr) throw insErr;
-            }
-          } else if (data.siswa.length) {
-            const { error } = await sb.from('siswa').upsert(stripRowId(data.siswa), { onConflict: 'nis' });
-            if (error) throw error;
+        if (Array.isArray(data.soal) && data.soal.length > 0) {
+          if (replaceOld) {
+            const { error: delErr } = await sb.from('soal').delete().gt('id', 0);
+            if (delErr) throw delErr;
+            const rows = data.soal.map(({ id, ...rest }) => rest);
+            const { error: insErr } = await sb.from('soal').insert(rows);
+            if (insErr) throw insErr;
+          } else {
+            const rows = data.soal.map(({ id, ...rest }) => rest);
+            const { error: upErr } = await sb.from('soal').upsert(rows, { onConflict: 'nomor' });
+            if (upErr) throw upErr;
           }
         }
 
-        if (data.soal) {
-          if (clearFirst) {
-            const { error } = await sb.from('soal').delete().gt('id', 0);
-            if (error) throw error;
-            if (data.soal.length) {
-              const { error: insErr } = await sb.from('soal').insert(stripRowId(data.soal));
-              if (insErr) throw insErr;
-            }
-          } else if (data.soal.length) {
-            const { error } = await sb.from('soal').upsert(stripRowId(data.soal), { onConflict: 'nomor' });
-            if (error) throw error;
+        if (Array.isArray(data.hasil_ujian) && data.hasil_ujian.length > 0) {
+          if (replaceOld) {
+            const { error: delErr } = await sb.from('hasil_ujian').delete().gt('id', 0);
+            if (delErr) throw delErr;
           }
+          const rows = data.hasil_ujian.map(({ id, ...rest }) => rest);
+          const { error: insErr } = await sb.from('hasil_ujian').insert(rows);
+          if (insErr) throw insErr;
         }
 
-        if (data.hasil_ujian) {
-          if (clearFirst) {
-            const { error } = await sb.from('hasil_ujian').delete().gt('id', 0);
-            if (error) throw error;
-          }
-          if (data.hasil_ujian.length) {
-            const { error } = await sb.from('hasil_ujian').insert(stripRowId(data.hasil_ujian));
-            if (error) throw error;
-          }
-        }
-
-        showToast('Restore data backup berhasil!', 'success');
-        cancelRestoreData();
+        showToast('Restore data berhasil! Seluruh tabel telah dimuat ulang.', 'success');
+        cancelRestore();
         await loadAllAdminData();
       } catch (err) {
-        showToast(`Gagal memulihkan data: ${err.message}`, 'error');
+        showToast(`Gagal melakukan restore data: ${err.message}`, 'error');
         if (btn) {
           btn.disabled = false;
-          btn.textContent = 'Konfirmasi Restore';
+          btn.textContent = 'Konfirmasi & Restore Data';
         }
       }
     }
 
-    // --- Modal Reset Data dengan Kode Pengaman ---
-    const RESET_DESCRIPTIONS = {
-      hasil: {
-        title: '⚠️ Hapus Semua Hasil Ujian',
-        desc: 'Seluruh nilai dan riwayat jawaban siswa pada tabel hasil_ujian akan dihapus permanen. Data soal dan siswa tetap aman.'
-      },
-      soal: {
-        title: '⚠️ Hapus Semua Bank Soal',
-        desc: 'Seluruh butir soal pada tabel soal akan dihapus permanen. Data siswa dan hasil ujian tetap aman.'
-      },
-      siswa: {
-        title: '⚠️ Hapus Semua Data Siswa',
-        desc: 'Seluruh akun siswa pada tabel siswa akan dihapus permanen. Data soal dan hasil ujian tetap aman.'
-      },
-      pengaturan: {
-        title: '⚠️ Hapus Semua Pengaturan Ujian',
-        desc: 'Seluruh mata pelajaran, token, durasi, dan jadwal pada tabel pengaturan_ujian akan dihapus permanen. Data soal, siswa, dan hasil ujian tetap aman.'
-      },
-      semua: {
-        title: '⚠️ RESET SEMUA DATA',
-        desc: 'Seluruh Hasil Ujian, Bank Soal, Data Siswa, dan Pengaturan Ujian akan dikosongkan secara permanen!'
-      }
-    };
-
+    // --- Reset / Kosongkan Data dengan Modal Kode Keamanan ---
     function openResetModal(target) {
       pendingResetTarget = target;
-      const info = RESET_DESCRIPTIONS[target] || RESET_DESCRIPTIONS.hasil;
-      document.getElementById('reset-modal-title').textContent = info.title;
-      document.getElementById('reset-modal-desc').textContent = info.desc;
-      document.getElementById('reset-confirm-code').value = '';
+      const titleEl = document.getElementById('reset-modal-title');
+      const descEl = document.getElementById('reset-modal-desc');
+      const codeInput = document.getElementById('reset-confirm-code');
       const errEl = document.getElementById('reset-modal-error');
+
+      const map = {
+        hasil: {
+          title: '⚠️ Hapus Semua Hasil Ujian',
+          desc: 'Seluruh nilai dan jawaban siswa di tabel hasil_ujian akan dihapus permanen. Data soal dan siswa tetap aman.'
+        },
+        soal: {
+          title: '⚠️ Hapus Seluruh Bank Soal',
+          desc: 'Seluruh butir soal di tabel soal akan dihapus permanen. Data siswa dan hasil ujian tetap aman.'
+        },
+        siswa: {
+          title: '⚠️ Hapus Seluruh Data Siswa',
+          desc: 'Seluruh akun siswa di tabel siswa akan dihapus permanen. Data soal dan hasil ujian tetap aman.'
+        },
+        pengaturan: {
+          title: '⚠️ Hapus Pengaturan Ujian',
+          desc: 'Seluruh daftar mata pelajaran, token, dan jadwal di tabel pengaturan_ujian akan dihapus permanen. Data soal, siswa, dan hasil ujian tetap aman.'
+        },
+        semua: {
+          title: '🚨 Reset Semua Data Aplikasi',
+          desc: 'Seluruh hasil ujian, bank soal, data siswa, dan pengaturan ujian akan dikosongkan permanen!'
+        }
+      };
+
+      const info = map[target] || map.hasil;
+      titleEl.textContent = info.title;
+      descEl.textContent = info.desc;
+      codeInput.value = '';
       errEl.style.display = 'none';
       errEl.textContent = '';
+
       document.getElementById('modal-reset-confirm').classList.remove('hidden');
-      setTimeout(() => document.getElementById('reset-confirm-code').focus(), 50);
+      setTimeout(() => codeInput.focus(), 50);
     }
 
     function closeResetModal() {
@@ -6004,12 +5916,15 @@
     }
 
     async function executeResetData() {
-      const codeInput = document.getElementById('reset-confirm-code').value.trim();
+      if (!pendingResetTarget) return;
+      const codeInput = document.getElementById('reset-confirm-code');
       const errEl = document.getElementById('reset-modal-error');
+      const entered = codeInput.value.trim();
 
-      if (codeInput !== KODE_RESET) {
+      if (entered !== KODE_RESET) {
         errEl.textContent = 'Kode konfirmasi salah. Penghapusan dibatalkan.';
         errEl.style.display = 'block';
+        codeInput.focus();
         return;
       }
 
@@ -6044,7 +5959,7 @@
           soal: 'Bank soal berhasil dikosongkan.',
           siswa: 'Data siswa berhasil dikosongkan.',
           pengaturan: 'Pengaturan ujian berhasil dikosongkan.',
-          semua: 'Semua data berhasil direset.'
+          semua: 'Seluruh data berhasil direset.'
         };
         showToast(labelMap[target] || 'Data berhasil dihapus.', 'success');
         closeResetModal();
@@ -6058,22 +5973,24 @@
       }
     }
 
-    // ===================== ANTI-CURANG (FULLSCREEN, TAB, SPLIT SCREEN) =====================
+    // ===================== ANTI-CURANG & FULLSCREEN =====================
     const ANTICHEAT_STORAGE_KEY = '090cbt_anticheat_enabled';
-
     const antiCheatState = {
       active: false,
       violations: 0,
       notes: [],
+      lastEventAt: 0,
       overlayOpen: false,
-      lastTriggerAt: 0,
-      lastWindowWidth: 0
+      initialInnerWidth: 0,
+      initialInnerHeight: 0,
+      ignoreUntil: 0,
+      boundHandlers: null
     };
 
     function isAntiCheatEnabled() {
       try {
-        const stored = localStorage.getItem(ANTICHEAT_STORAGE_KEY);
-        return stored === null ? true : stored === 'true';
+        const val = localStorage.getItem(ANTICHEAT_STORAGE_KEY);
+        return val === null ? true : val === 'true';
       } catch {
         return true;
       }
@@ -6081,14 +5998,41 @@
 
     function setAntiCheatEnabled(enabled) {
       try {
-        localStorage.setItem(ANTICHEAT_STORAGE_KEY, enabled ? 'true' : 'false');
+        localStorage.setItem(ANTICHEAT_STORAGE_KEY, String(Boolean(enabled)));
       } catch {}
+    }
+
+    function getMaxPelanggaran() {
+      try {
+        const raw = localStorage.getItem(MAX_PELANGGARAN_STORAGE_KEY);
+        const parsed = parseInt(raw, 10);
+        if (Number.isInteger(parsed) && parsed >= 1 && parsed <= 50) {
+          return parsed;
+        }
+      } catch {}
+      return MAX_PELANGGARAN;
+    }
+
+    function setMaxPelanggaran(val) {
+      const parsed = parseInt(val, 10);
+      const safeVal = Number.isInteger(parsed) && parsed >= 1 && parsed <= 50 ? parsed : MAX_PELANGGARAN;
+      try {
+        localStorage.setItem(MAX_PELANGGARAN_STORAGE_KEY, String(safeVal));
+      } catch {}
+      return safeVal;
+    }
+
+    function handleSaveMaxPelanggaran() {
+      const inputEl = document.getElementById('set-max-pelanggaran');
+      if (!inputEl) return;
+      const saved = setMaxPelanggaran(inputEl.value);
+      inputEl.value = saved;
+      showToast(`Batas maksimal pelanggaran disimpan: ${saved} kali.`, 'success');
     }
 
     function isAcakSoalEnabled() {
       try {
-        const stored = localStorage.getItem(ACAK_SOAL_STORAGE_KEY);
-        return stored === 'true';
+        return localStorage.getItem(ACAK_SOAL_STORAGE_KEY) === 'true';
       } catch {
         return false;
       }
@@ -6096,14 +6040,13 @@
 
     function setAcakSoalEnabled(enabled) {
       try {
-        localStorage.setItem(ACAK_SOAL_STORAGE_KEY, enabled ? 'true' : 'false');
+        localStorage.setItem(ACAK_SOAL_STORAGE_KEY, String(Boolean(enabled)));
       } catch {}
     }
 
     function isAcakOpsiEnabled() {
       try {
-        const stored = localStorage.getItem(ACAK_OPSI_STORAGE_KEY);
-        return stored === 'true';
+        return localStorage.getItem(ACAK_OPSI_STORAGE_KEY) === 'true';
       } catch {
         return false;
       }
@@ -6111,168 +6054,231 @@
 
     function setAcakOpsiEnabled(enabled) {
       try {
-        localStorage.setItem(ACAK_OPSI_STORAGE_KEY, enabled ? 'true' : 'false');
+        localStorage.setItem(ACAK_OPSI_STORAGE_KEY, String(Boolean(enabled)));
       } catch {}
     }
 
-    function shuffleArray(list) {
-      const arr = [...(list || [])];
-      for (let i = arr.length - 1; i > 0; i--) {
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
+        [copy[i], copy[j]] = [copy[j], copy[i]];
       }
-      return arr;
+      return copy;
     }
 
-    function isExamActive() {
-      return (
-        antiCheatState.active &&
-        !state.isSubmitting &&
-        !document.getElementById('view-exam').classList.contains('hidden')
+    function isFullscreenActive() {
+      return Boolean(
+        document.fullscreenElement ||
+        document.webkitFullscreenElement ||
+        document.mozFullScreenElement ||
+        document.msFullscreenElement
       );
     }
 
     function requestFullscreenSafe() {
-      try {
-        const el = document.documentElement;
-        if (!document.fullscreenElement && el.requestFullscreen) {
-          const p = el.requestFullscreen();
-          if (p && typeof p.catch === 'function') p.catch(() => {});
-        }
-      } catch {}
+      const el = document.documentElement;
+      const req =
+        el.requestFullscreen ||
+        el.webkitRequestFullscreen ||
+        el.mozRequestFullScreen ||
+        el.msRequestFullscreen;
+      if (req) {
+        try {
+          const promise = req.call(el);
+          if (promise && typeof promise.catch === 'function') {
+            promise.catch(() => {});
+          }
+        } catch {}
+      }
     }
 
     function exitFullscreenSafe() {
-      try {
-        if (document.fullscreenElement && document.exitFullscreen) {
-          const p = document.exitFullscreen();
-          if (p && typeof p.catch === 'function') p.catch(() => {});
-        }
-      } catch {}
-    }
-
-    function handleVisibilityChange() {
-      if (!isExamActive()) return;
-      if (document.hidden) {
-        recordViolation('Pindah tab / minimize browser');
+      if (!isFullscreenActive()) return;
+      const exit =
+        document.exitFullscreen ||
+        document.webkitExitFullscreen ||
+        document.mozCancelFullScreen ||
+        document.msExitFullscreen;
+      if (exit) {
+        try {
+          const promise = exit.call(document);
+          if (promise && typeof promise.catch === 'function') {
+            promise.catch(() => {});
+          }
+        } catch {}
       }
     }
 
-    function handleWindowBlur() {
-      if (!isExamActive()) return;
-      setTimeout(() => {
-        if (isExamActive() && !document.hasFocus()) {
-          recordViolation('Meninggalkan jendela ujian / membuka aplikasi lain');
-        }
-      }, 150);
+    function recordViolation(reason) {
+      if (!antiCheatState.active || state.isSubmitting) return;
+      const now = Date.now();
+      if (now < antiCheatState.ignoreUntil) return;
+      if (now - antiCheatState.lastEventAt < 1200) return;
+      antiCheatState.lastEventAt = now;
+
+      const maxPelanggaran = getMaxPelanggaran();
+      antiCheatState.violations += 1;
+      const count = antiCheatState.violations;
+      antiCheatState.notes.push(`${formatTimeNow()} - ${reason}`);
+
+      if (count >= maxPelanggaran) {
+        hideAntiCheatOverlay();
+        showToast(`Batas pelanggaran tercapai (${count}/${maxPelanggaran}). Ujian dikumpulkan otomatis!`, 'error');
+        submitExam(true, 'pelanggaran');
+        return;
+      }
+
+      showAntiCheatOverlay(reason, count, maxPelanggaran);
     }
 
-    function handleFullscreenChange() {
-      if (!isExamActive()) return;
-      if (!document.fullscreenElement && !antiCheatState.overlayOpen) {
-        recordViolation('Keluar dari mode layar penuh (Fullscreen)');
-      }
+    function showAntiCheatOverlay(reason, count, maxPelanggaran = getMaxPelanggaran()) {
+      antiCheatState.overlayOpen = true;
+      const sisa = maxPelanggaran - count;
+      document.getElementById('anticheat-count').textContent = `Pelanggaran ${count} / ${maxPelanggaran}`;
+      document.getElementById('anticheat-reason').textContent = reason;
+      document.getElementById('anticheat-note').textContent =
+        `Sisa kesempatan: ${sisa} kali lagi. Pada pelanggaran ke-${maxPelanggaran}, ujian akan langsung dikumpulkan otomatis.`;
+      document.getElementById('anticheat-overlay').classList.remove('hidden');
     }
 
-    function handleWindowResize() {
-      if (!isExamActive()) return;
-      const curW = window.innerWidth;
-      const prevW = antiCheatState.lastWindowWidth || curW;
-      const screenW = window.screen?.availWidth || window.screen?.width || curW;
-      const isSharpDrop = prevW > 0 && curW < prevW * 0.78 && (prevW - curW) > 120;
-      const isSplitRatio = screenW >= 600 && curW < screenW * 0.62;
-      if ((isSharpDrop || isSplitRatio) && !document.fullscreenElement) {
-        recordViolation('Terdeteksi mode Split Screen / memperkecil layar');
-      }
-      antiCheatState.lastWindowWidth = curW;
+    function hideAntiCheatOverlay() {
+      antiCheatState.overlayOpen = false;
+      const overlay = document.getElementById('anticheat-overlay');
+      if (overlay) overlay.classList.add('hidden');
+    }
+
+    function resumeFromAntiCheatOverlay() {
+      hideAntiCheatOverlay();
+      antiCheatState.ignoreUntil = Date.now() + 900;
+      requestFullscreenSafe();
     }
 
     function startAntiCheat() {
       stopAntiCheat();
       antiCheatState.violations = 0;
       antiCheatState.notes = [];
+      antiCheatState.lastEventAt = 0;
       antiCheatState.overlayOpen = false;
-      antiCheatState.lastTriggerAt = 0;
-      antiCheatState.lastWindowWidth = window.innerWidth;
 
       if (!isAntiCheatEnabled()) return;
 
       antiCheatState.active = true;
-      document.addEventListener('visibilitychange', handleVisibilityChange);
-      window.addEventListener('blur', handleWindowBlur);
-      document.addEventListener('fullscreenchange', handleFullscreenChange);
-      window.addEventListener('resize', handleWindowResize);
+      antiCheatState.initialInnerWidth = window.innerWidth;
+      antiCheatState.initialInnerHeight = window.innerHeight;
+      antiCheatState.ignoreUntil = Date.now() + 1200;
+
+      const onVisibilityChange = () => {
+        if (document.hidden) {
+          recordViolation('Pindah tab / minimize browser terdeteksi');
+        }
+      };
+
+      const onWindowBlur = () => {
+        recordViolation('Jendela ujian kehilangan fokus (pindah aplikasi / notifikasi)');
+      };
+
+      const onFullscreenChange = () => {
+        if (!isFullscreenActive()) {
+          recordViolation('Keluar dari mode layar penuh (Fullscreen)');
+        }
+      };
+
+      const onResize = () => {
+        if (Date.now() < antiCheatState.ignoreUntil) return;
+        const wRatio = window.innerWidth / Math.max(1, window.screen.availWidth || antiCheatState.initialInnerWidth);
+        const hRatio = window.innerHeight / Math.max(1, window.screen.availHeight || antiCheatState.initialInnerHeight);
+        if (wRatio < 0.72 || hRatio < 0.65) {
+          recordViolation('Split screen / mengecilkan jendela ujian terdeteksi');
+        }
+      };
+
+      const onContextMenu = (e) => {
+        e.preventDefault();
+      };
+
+      const onCopyCut = (e) => {
+        e.preventDefault();
+      };
+
+      const onKeyDown = (e) => {
+        const key = (e.key || '').toLowerCase();
+        if (e.ctrlKey && ['c', 'u', 'p', 's'].includes(key)) {
+          e.preventDefault();
+        }
+        if (e.key === 'F12') {
+          e.preventDefault();
+        }
+      };
+
+      document.addEventListener('visibilitychange', onVisibilityChange);
+      window.addEventListener('blur', onWindowBlur);
+      document.addEventListener('fullscreenchange', onFullscreenChange);
+      document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+      window.addEventListener('resize', onResize);
+      document.addEventListener('contextmenu', onContextMenu);
+      document.addEventListener('copy', onCopyCut);
+      document.addEventListener('cut', onCopyCut);
+      document.addEventListener('keydown', onKeyDown);
+
+      antiCheatState.boundHandlers = {
+        onVisibilityChange,
+        onWindowBlur,
+        onFullscreenChange,
+        onResize,
+        onContextMenu,
+        onCopyCut,
+        onKeyDown
+      };
+
+      requestFullscreenSafe();
     }
 
     function stopAntiCheat() {
       antiCheatState.active = false;
-      antiCheatState.overlayOpen = false;
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-      window.removeEventListener('blur', handleWindowBlur);
-      document.removeEventListener('fullscreenchange', handleFullscreenChange);
-      window.removeEventListener('resize', handleWindowResize);
-      const overlay = document.getElementById('anticheat-overlay');
-      if (overlay) overlay.classList.add('hidden');
+      hideAntiCheatOverlay();
+      if (antiCheatState.boundHandlers) {
+        const h = antiCheatState.boundHandlers;
+        document.removeEventListener('visibilitychange', h.onVisibilityChange);
+        window.removeEventListener('blur', h.onWindowBlur);
+        document.removeEventListener('fullscreenchange', h.onFullscreenChange);
+        document.removeEventListener('webkitfullscreenchange', h.onFullscreenChange);
+        window.removeEventListener('resize', h.onResize);
+        document.removeEventListener('contextmenu', h.onContextMenu);
+        document.removeEventListener('copy', h.onCopyCut);
+        document.removeEventListener('cut', h.onCopyCut);
+        document.removeEventListener('keydown', h.onKeyDown);
+        antiCheatState.boundHandlers = null;
+      }
       exitFullscreenSafe();
     }
 
-    function recordViolation(reason) {
-      if (!isExamActive()) return;
-      const now = Date.now();
-      if (now - antiCheatState.lastTriggerAt < 1200) return;
-      antiCheatState.lastTriggerAt = now;
-
-      antiCheatState.violations += 1;
-      antiCheatState.notes.push(`${formatTimeNow()} - ${reason}`);
-
-      const count = antiCheatState.violations;
-      if (count >= MAX_PELANGGARAN) {
-        showToast(`Batas maksimal pelanggaran (${MAX_PELANGGARAN}) tercapai. Ujian dikumpulkan otomatis!`, 'error');
-        submitExam(true, 'pelanggaran');
-        return;
-      }
-
-      antiCheatState.overlayOpen = true;
-      document.getElementById('anticheat-count').textContent = `Pelanggaran ${count} / ${MAX_PELANGGARAN}`;
-      document.getElementById('anticheat-reason').textContent = `Terdeteksi: ${reason}`;
-      const sisa = MAX_PELANGGARAN - count;
-      document.getElementById('anticheat-note').textContent =
-        `Sisa kesempatan: ${sisa} kali lagi. Jika mencapai ${MAX_PELANGGARAN} pelanggaran, ujian akan dikumpulkan otomatis dan dicatat ke hasil guru.`;
-      document.getElementById('anticheat-overlay').classList.remove('hidden');
-    }
-
-    function resumeFromAntiCheatOverlay() {
-      antiCheatState.overlayOpen = false;
-      document.getElementById('anticheat-overlay').classList.add('hidden');
-      requestFullscreenSafe();
-      antiCheatState.lastWindowWidth = window.innerWidth;
-    }
-
-    // ===================== GAMBAR SOAL (KOMPRESI & SISIPKAN) =====================
-    function compressImageToDataUrl(fileOrBlob, maxWidth = 800, quality = 0.78) {
+    function compressImageToDataUrl(file, maxWidth = 800, quality = 0.8) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
         reader.onload = () => {
           const img = new Image();
+          img.onerror = () => reject(new Error('File bukan gambar yang valid.'));
           img.onload = () => {
-            const canvas = document.createElement('canvas');
-            let width = img.width;
-            let height = img.height;
+            let width = img.naturalWidth || img.width;
+            let height = img.naturalHeight || img.height;
             if (width > maxWidth) {
               height = Math.round((height * maxWidth) / width);
               width = maxWidth;
             }
+            const canvas = document.createElement('canvas');
             canvas.width = width;
             canvas.height = height;
             const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, width, height);
             ctx.drawImage(img, 0, 0, width, height);
             resolve(canvas.toDataURL('image/jpeg', quality));
           };
-          img.onerror = () => reject(new Error('Gagal memproses gambar.'));
           img.src = reader.result;
         };
-        reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
-        reader.readAsDataURL(fileOrBlob);
+        reader.readAsDataURL(file);
       });
     }
 
@@ -6282,15 +6288,19 @@
       if (!file) return;
 
       try {
-        showToast('Mengompres gambar...', 'info');
-        const dataUrl = await compressImageToDataUrl(file, 800, 0.78);
+        if (!file.type.startsWith('image/')) {
+          throw new Error('Pilih file gambar (JPG, PNG, WebP, dll.).');
+        }
+        const dataUrl = await compressImageToDataUrl(file, 800, 0.8);
         const textarea = document.getElementById('soal-pertanyaan');
-        const imgTag = `\n<img src="${dataUrl}" alt="gambar soal" style="max-width:100%;height:auto;" />\n`;
-        textarea.value = `${textarea.value}${imgTag}`.trim();
+        const imgTag = `<img src="${dataUrl}" alt="gambar soal" style="max-width:100%;height:auto;" />`;
+        textarea.value = textarea.value.trim()
+          ? `${textarea.value.trim()}\n${imgTag}`
+          : imgTag;
         updateSoalFormPreview();
-        showToast('Gambar berhasil disisipkan ke pertanyaan.', 'success');
+        showToast('Gambar berhasil dikompres dan disisipkan ke pertanyaan.', 'success');
       } catch (err) {
-        showToast(`Gagal menyisipkan gambar: ${err.message}`, 'error');
+        showToast(err.message || 'Gagal memproses gambar.', 'error');
       } finally {
         input.value = '';
       }
@@ -6299,10 +6309,13 @@
     function removeQuestionImages() {
       const textarea = document.getElementById('soal-pertanyaan');
       if (!textarea) return;
-      textarea.value = textarea.value.replace(/<img\b[^>]*>/gi, '').replace(/\n{3,}/g, '\n\n').trim();
+      textarea.value = textarea.value.replace(/\s*<img\b[^>]*>\s*/gi, '\n').trim();
       updateSoalFormPreview();
-      showToast('Gambar pada pertanyaan dihapus.', 'info');
+      showToast('Tag gambar dihapus dari pertanyaan.', 'info');
     }
+
+    // Inisialisasi awal
+    showView('view-login');
   </script>
 </body>
 </html>
