@@ -1808,6 +1808,156 @@
               </div>
             </div>
             <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="submit" class="btn btn-dark">Ubah Password Admin</button>
+              <button type="button" class="btn btn-secondary" onclick="resetAdminPasswordDefault()">Reset ke Default</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Tab: Kelola Soal -->
+      <div id="admin-tab-soal" class="card hidden">
+        <div class="card-body">
+          <div class="section-header">
+            <div>
+              <h2>Kelola Soal</h2>
+              <p>Tambah, edit, hapus, atau import massal bank soal ujian (PG, PG Multi, Benar/Salah, Essay).</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="resetSoalForm()">+ Soal Baru</button>
+          </div>
+
+          <div class="form-panel" style="padding:14px 18px;margin-bottom:16px;background:var(--gray-50);">
+            <div class="form-row" style="align-items:end;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="filter-soal-mapel">Filter per Mata Pelajaran</label>
+                <select id="filter-soal-mapel" class="form-control" onchange="onFilterSoalMapelChange()">
+                  <option value="__ALL__">Semua Mata Pelajaran</option>
+                </select>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:0.86rem;color:var(--gray-600);padding-bottom:8px;">
+                <span>Menampilkan: <strong id="filter-soal-count">0</strong> soal</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="import-panel">
+            <div class="import-panel-header">
+              <div>
+                <h3>Import Massal Soal Word (.docx)</h3>
+                <p>Unduh template Word (tabel 4 tipe soal + dukungan rumus Equation &amp; gambar), lalu unggah untuk import sekaligus.</p>
+              </div>
+              <div class="import-actions">
+                <button type="button" class="btn btn-outline-primary btn-sm" onclick="downloadTemplateSoalWord()">⬇ Download Template Word (.docx)</button>
+                <label class="btn btn-primary btn-sm file-btn">
+                  ⬆ Import Word Soal (.docx)
+                  <input type="file" id="import-soal-word-file" accept=".docx" onchange="handleImportSoalWordFile(event)" />
+                </label>
+              </div>
+            </div>
+            <label class="import-option" for="import-soal-replace">
+              <input type="checkbox" id="import-soal-replace" />
+              <span>Hapus soal lama pada mapel ini sebelum import</span>
+            </label>
+            <div id="import-soal-preview" class="import-preview hidden"></div>
+          </div>
+
+          <div class="form-panel" style="margin-bottom:20px;">
+            <h3>Pengaturan Acak Soal &amp; Opsi</h3>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <label class="toggle-row" for="set-acak-soal" style="background:#fff;">
+                <input type="checkbox" id="set-acak-soal" onchange="setAcakSoalEnabled(this.checked); showToast('Pengaturan acak soal diperbarui.', 'success');" />
+                <span><strong>Acak Urutan Soal</strong> — Urutan soal akan diacak untuk setiap siswa.</span>
+              </label>
+              <label class="toggle-row" for="set-acak-opsi" style="background:#fff;">
+                <input type="checkbox" id="set-acak-opsi" onchange="setAcakOpsiEnabled(this.checked); showToast('Pengaturan acak opsi diperbarui.', 'success');" />
+                <span><strong>Acak Urutan Opsi Jawaban (PG)</strong> — Urutan pilihan A–E diacak untuk setiap siswa.</span>
+              </label>
+            </div>
+          </div>
+
+          <form id="form-soal" class="form-panel" onsubmit="saveSoal(event)">
+            <h3 id="soal-form-title">Tambah Soal Baru</h3>
+            <input type="hidden" id="soal-id" />
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="soal-mapel">Mata Pelajaran</label>
+                <select id="soal-mapel" class="form-control"></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="soal-tipe">Tipe Soal</label>
+                <select id="soal-tipe" class="form-control" onchange="onSoalTipeChange()">
+                  <option value="pg">Pilihan Ganda (PG)</option>
+                  <option value="pg_multi">PG Multi Jawaban</option>
+                  <option value="benar_salah">Benar / Salah</option>
+                  <option value="essay">Essay / Uraian</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="soal-nomor">Nomor Soal</label>
+                <input type="number" id="soal-nomor" class="form-control" min="1" value="1" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="soal-bobot">Bobot Skor / Poin</label>
+                <input type="number" id="soal-bobot" class="form-control" min="0" step="0.5" value="1" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="soal-pertanyaan">Pertanyaan</label>
+              <textarea id="soal-pertanyaan" class="form-control" placeholder="Tulis pertanyaan di sini... (mendukung rumus LaTeX $...$)" required oninput="updateSoalFormPreview()"></textarea>
+              <div class="image-toolbar">
+                <label class="btn btn-secondary btn-sm file-btn">
+                  🖼️ Sisipkan Gambar
+                  <input type="file" accept="image/*" onchange="handleQuestionImageUpload(event)" />
+                </label>
+                <button type="button" id="btn-remove-soal-image" class="btn btn-outline-danger btn-sm hidden" onclick="removeQuestionImages()">Hapus Gambar</button>
+                <span class="image-toolbar-hint">Gambar otomatis dikompres agar ringan.</span>
+              </div>
+              <div id="soal-pertanyaan-preview" class="soal-live-preview hidden"></div>
+            </div>
+            <div id="soal-options-wrap">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" id="label-soal-a" for="soal-a">Pilihan A</label>
+                  <input type="text" id="soal-a" class="form-control" placeholder="Jawaban A" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" id="label-soal-b" for="soal-b">Pilihan B</label>
+                  <input type="text" id="soal-b" class="form-control" placeholder="Jawaban B" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" id="label-soal-c" for="soal-c">Pilihan C</label>
+                  <input type="text" id="soal-c" class="form-control" placeholder="Jawaban C" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" id="label-soal-d" for="soal-d">Pilihan D</label>
+                  <input type="text" id="soal-d" class="form-control" placeholder="Jawaban D" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" id="label-soal-e" for="soal-e">Pilihan E <span style="font-weight:400;color:var(--gray-500);">(Opsional)</span></label>
+                <input type="text" id="soal-e" class="form-control" placeholder="Jawaban E (kosongkan jika hanya 4 pilihan)" />
+              </div>
+            </div>
+            <div id="soal-kunci-pg-wrap" class="form-group">
+              <label class="form-label" for="soal-kunci">Kunci Jawaban</label>
+              <select id="soal-kunci" class="form-control">
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="C">C</option>
+                <option value="D">D</option>
+                <option value="E">E</option>
+              </select>
+            </div>
+            <div id="soal-kunci-text-wrap" class="form-group hidden">
+              <label class="form-label" id="soal-kunci-text-label" for="soal-kunci-text">Kunci Jawaban</label>
+              <input type="text" id="soal-kunci-text" class="form-control" placeholder="Contoh: A,C,D" />
+              <div id="soal-kunci-text-hint" style="font-size:0.78rem;color:var(--gray-500);margin-top:4px;"></div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
               <button type="submit" id="btn-save-soal" class="btn btn-primary">Simpan Soal</button>
               <button type="button" id="btn-cancel-soal" class="btn btn-secondary hidden" onclick="resetSoalForm()">Batal Edit</button>
             </div>
@@ -3283,7 +3433,8 @@
         btn.classList.toggle('active', btn.dataset.tab === tab);
       });
       ['pengaturan', 'soal', 'siswa', 'status', 'hasil', 'backup'].forEach(name => {
-        document.getElementById(`admin-tab-${name}`).classList.toggle('hidden', name !== tab);
+        const el = document.getElementById(`admin-tab-${name}`);
+        if (el) el.classList.toggle('hidden', name !== tab);
       });
       if (tab === 'backup') {
         updateBackupCounts();
